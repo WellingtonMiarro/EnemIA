@@ -1,0 +1,4452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#3B5BFD">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233B5BFD%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2300A6FF%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M18%2046V18h20M18%2032h15M18%2046h20%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M44%2030l4-9%204%209-9-4%209-4%22%20fill%3D%22%23FFB547%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2244%22%20r%3D%225%22%20fill%3D%22%23FF7A45%22/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233B5BFD%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2300A6FF%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M18%2046V18h20M18%2032h15M18%2046h20%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M44%2030l4-9%204%209-9-4%209-4%22%20fill%3D%22%23FFB547%22/%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2244%22%20r%3D%225%22%20fill%3D%22%23FF7A45%22/%3E%3C/svg%3E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="EnemIA">
+    <meta name="description" content="EnemIA PRO – Avaliador inteligente de redações modelo ENEM com IA, OCR de fotos e correção segundo a rubrica oficial.">
+    <title>EnemIA – Avaliador de Redações</title>
+    <script>try{var t=localStorage.getItem("enemia-tema");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+    <!-- ══════════════════════════════════════════════
+         FIREBASE SETUP (mesmo do original)
+    ══════════════════════════════════════════════ -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfYUSsSwpdrLysJpRghMwSY6NLQnGKKsw",
+            authDomain: "enemia-245c3.firebaseapp.com",
+            projectId: "enemia-245c3",
+            storageBucket: "enemia-245c3.firebasestorage.app",
+            messagingSenderId: "368667987157",
+            appId: "1:368667987157:web:89c68d0fb86f257b50a65c",
+            measurementId: "G-5R73WDN4L5"
+        };
+
+        try {
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "COLE_SUA_API_KEY") {
+                const app = initializeApp(firebaseConfig);
+                const db = getFirestore(app);
+                window._db = db;
+                window._fb = { collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, query, orderBy, serverTimestamp };
+                window._useFirebase = true;
+                console.log("✅ Firebase conectado");
+            } else {
+                window._useFirebase = false;
+            }
+        } catch(e) {
+            window._useFirebase = false;
+            console.warn("Firebase indisponível:", e.message);
+        }
+        document.dispatchEvent(new CustomEvent('appReady'));
+    </script>
+
+    <style>
+        /* ═══════════════════════════════════════════════
+           VARIÁVEIS DE DESIGN (Editorial / Jornal)
+        ═══════════════════════════════════════════════ */
+        :root {
+            --ink: #12121f;
+            --ink2: #2a2a40;
+            --ink3: #4a4a5e;
+            --paper: #f7f3ec;
+            --paper2: #ede8de;
+            --paper3: #e2dcd0;
+            --paper4: #d4ccba;
+            --red: #c0392b;
+            --red-light: #e74c3c;
+            --red-bg: #fdecea;
+            --blue: #1a5276;
+            --blue-bg: #ebf3f9;
+            --green: #1e8449;
+            --green-bg: #e9f7ef;
+            --gold: #b7860b;
+            --gold-bg: #fff8e1;
+            --purple: #7d3c98;
+            --line-color: #d0c9bc;
+            --line-color-2: #e0d9cb;
+
+            --font-d: 'Playfair Display', Georgia, serif;
+            --font-b: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-m: 'IBM Plex Mono', 'Courier New', monospace;
+
+            --shadow-sm: 0 1px 4px rgba(18,18,31,.06);
+            --shadow: 0 2px 16px rgba(18,18,31,.10);
+            --shadow-lg: 0 8px 40px rgba(18,18,31,.16);
+            --shadow-xl: 0 20px 60px rgba(18,18,31,.20);
+
+            --radius: 4px;
+            --radius-lg: 8px;
+
+            --max-w: 1280px;
+
+            /* Segurança em iPhones com notch */
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            font-family: var(--font-b);
+            background: var(--paper);
+            background-image:
+                radial-gradient(circle at 20% 0%, rgba(192,57,43,.03) 0, transparent 50%),
+                radial-gradient(circle at 80% 100%, rgba(26,82,118,.03) 0, transparent 50%);
+            background-attachment: fixed;
+            color: var(--ink);
+            min-height: 100vh;
+            min-height: 100dvh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ═══════════════════════════════════════════════
+           MASTHEAD (cabeçalho jornal)
+        ═══════════════════════════════════════════════ */
+        .masthead {
+            background: var(--ink);
+            border-bottom: 3px solid var(--red);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding-top: var(--safe-top);
+        }
+        .masthead-inner {
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .logo {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            color: var(--paper);
+        }
+        .logo-name {
+            font-family: var(--font-d);
+            font-size: 1.7rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+        .logo-name em {
+            font-style: italic;
+            color: var(--red-light);
+        }
+        .logo-tag {
+            font-family: var(--font-m);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: rgba(247,243,236,.6);
+            border-left: 2px solid var(--red);
+            padding-left: 10px;
+        }
+        .db-pill {
+            font-family: var(--font-m);
+            font-size: 0.7rem;
+            padding: 7px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+            font-weight: 600;
+        }
+        .db-pill.ok { background: rgba(30,132,73,.18); color: #6ed99d; border: 1px solid rgba(30,132,73,.4); }
+        .db-pill.loc { background: rgba(192,57,43,.18); color: #ff9085; border: 1px solid rgba(192,57,43,.4); }
+        .db-pill:hover { transform: translateY(-1px); }
+
+        /* ═══════════════════════════════════════════════
+           NAV (tabs com scroll horizontal mobile)
+        ═══════════════════════════════════════════════ */
+        .navbar {
+            background: var(--paper);
+            border-bottom: 1px solid var(--line-color);
+            position: sticky;
+            top: 53px;
+            z-index: 99;
+            box-shadow: 0 2px 8px rgba(18,18,31,.04);
+        }
+        .nav-inner {
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: 0 8px;
+            display: flex;
+            gap: 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .nav-inner::-webkit-scrollbar { display: none; }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            padding: 14px 18px;
+            font-family: var(--font-b);
+            font-size: 0.86rem;
+            font-weight: 500;
+            color: var(--ink3);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            transition: all .15s;
+            position: relative;
+        }
+        .nav-btn:hover { color: var(--ink); background: rgba(18,18,31,.03); }
+        .nav-btn.active {
+            color: var(--ink);
+            border-bottom-color: var(--red);
+            font-weight: 600;
+        }
+
+        /* ═══════════════════════════════════════════════
+           PAGE / PANELS
+        ═══════════════════════════════════════════════ */
+        .page {
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: 24px 24px calc(40px + var(--safe-bottom));
+        }
+        .panel { display: none; }
+        .panel.active { display: block; animation: fadeIn .3s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ═══════════════════════════════════════════════
+           CARDS
+        ═══════════════════════════════════════════════ */
+        .card {
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            margin-bottom: 18px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow .2s;
+        }
+        .card:hover { box-shadow: var(--shadow); }
+        .card-head {
+            background: var(--paper2);
+            border-bottom: 1px solid var(--line-color);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: space-between;
+        }
+        .card-head h2 {
+            font-family: var(--font-d);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .card-body { padding: 20px; }
+
+        /* ═══════════════════════════════════════════════
+           FORM ELEMENTS
+        ═══════════════════════════════════════════════ */
+        .field { margin-bottom: 12px; }
+        .field:last-child { margin-bottom: 0; }
+        .field label {
+            display: block;
+            font-family: var(--font-m);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--ink3);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        .field input[type="text"],
+        .field input[type="email"],
+        .field input[type="password"],
+        .field input[type="url"],
+        .field textarea,
+        .field select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--line-color);
+            border-radius: var(--radius);
+            font-family: var(--font-b);
+            font-size: 0.95rem;
+            background: var(--paper);
+            color: var(--ink);
+            transition: all .15s;
+            -webkit-appearance: none;
+        }
+        .field input:focus, .field textarea:focus, .field select:focus {
+            outline: none;
+            border-color: var(--ink);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(18,18,31,.08);
+        }
+        .field textarea { resize: vertical; min-height: 80px; }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .field-help {
+            font-size: 0.74rem;
+            color: var(--ink3);
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        /* ═══════════════════════════════════════════════
+           BOTÕES
+        ═══════════════════════════════════════════════ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 20px;
+            font-family: var(--font-b);
+            font-size: 0.92rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all .15s;
+            white-space: nowrap;
+            min-height: 44px; /* Touch target */
+            -webkit-tap-highlight-color: transparent;
+            text-decoration: none;
+        }
+        .btn:active { transform: scale(.97); }
+        .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+        .btn-ink { background: var(--ink); color: var(--paper); }
+        .btn-ink:hover:not(:disabled) { background: var(--ink2); }
+        .btn-red { background: var(--red); color: #fff; }
+        .btn-red:hover:not(:disabled) { background: var(--red-light); }
+        .btn-green { background: var(--green); color: #fff; }
+        .btn-green:hover:not(:disabled) { background: #259a55; }
+        .btn-blue { background: var(--blue); color: #fff; }
+        .btn-blue:hover:not(:disabled) { background: #266a96; }
+        .btn-ghost {
+            background: var(--paper);
+            color: var(--ink);
+            border: 1.5px solid var(--line-color);
+        }
+        .btn-ghost:hover:not(:disabled) { background: var(--paper2); border-color: var(--ink3); }
+        .btn-sm { padding: 8px 14px; font-size: 0.82rem; min-height: 36px; }
+        .btn-full { width: 100%; }
+        .btn-icon-lg { font-size: 1.1em; }
+
+        /* ═══════════════════════════════════════════════
+           ALERTS
+        ═══════════════════════════════════════════════ */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            font-size: 0.86rem;
+            margin-bottom: 14px;
+            line-height: 1.5;
+            border-left: 4px solid;
+        }
+        .alert-info { background: var(--blue-bg); border-color: var(--blue); color: #0d3d5e; }
+        .alert-ok { background: var(--green-bg); border-color: var(--green); color: #0e5a30; }
+        .alert-err { background: var(--red-bg); border-color: var(--red); color: #8e1f15; }
+        .alert-warn { background: var(--gold-bg); border-color: var(--gold); color: #6b4f06; }
+
+        /* ═══════════════════════════════════════════════
+           TOAST (substituir alerts)
+        ═══════════════════════════════════════════════ */
+        #toastHost {
+            position: fixed;
+            bottom: calc(20px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+            max-width: calc(100vw - 24px);
+        }
+        .toast {
+            background: var(--ink);
+            color: var(--paper);
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            font-size: 0.88rem;
+            box-shadow: var(--shadow-lg);
+            pointer-events: auto;
+            animation: toastIn .3s ease, toastOut .3s ease 3.5s forwards;
+            max-width: 480px;
+            border-left: 4px solid var(--gold);
+        }
+        .toast.ok { border-left-color: var(--green); }
+        .toast.err { border-left-color: var(--red); }
+        .toast.warn { border-left-color: var(--gold); }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } }
+        @keyframes toastOut { to { opacity: 0; transform: translateY(20px); } }
+
+        /* ═══════════════════════════════════════════════
+           SELETOR DE MODO DE ENTRADA
+        ═══════════════════════════════════════════════ */
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding: 14px 14px 0;
+            background: var(--paper2);
+            border-bottom: 1px solid var(--line-color);
+        }
+        .mode-tab {
+            background: var(--paper);
+            border: 1.5px solid var(--line-color);
+            border-bottom: none;
+            border-radius: var(--radius) var(--radius) 0 0;
+            padding: 14px 10px 16px;
+            cursor: pointer;
+            text-align: center;
+            font-family: var(--font-b);
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--ink3);
+            transition: all .15s;
+            position: relative;
+            top: 1px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .mode-tab .mode-icon {
+            display: block;
+            font-size: 1.6rem;
+            margin-bottom: 4px;
+        }
+        .mode-tab:hover { background: #fff; color: var(--ink); }
+        .mode-tab.active {
+            background: #fff;
+            color: var(--ink);
+            font-weight: 600;
+            border-color: var(--line-color);
+        }
+        .mode-tab.active::after {
+            content: '';
+            position: absolute;
+            left: 0; right: 0; bottom: -1px;
+            height: 2px;
+            background: #fff;
+        }
+        .mode-content { padding: 20px; }
+
+        /* ═══════════════════════════════════════════════
+           UPLOAD DE FOTO (NOVO)
+        ═══════════════════════════════════════════════ */
+        .upload-zone {
+            border: 2px dashed var(--line-color);
+            border-radius: var(--radius-lg);
+            padding: 32px 20px;
+            text-align: center;
+            background: var(--paper);
+            cursor: pointer;
+            transition: all .15s;
+            position: relative;
+        }
+        .upload-zone:hover { border-color: var(--ink); background: var(--paper2); }
+        .upload-zone.drag { border-color: var(--green); background: var(--green-bg); }
+        .upload-icon { font-size: 2.6rem; margin-bottom: 8px; }
+        .upload-title {
+            font-family: var(--font-d);
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .upload-sub { font-size: 0.82rem; color: var(--ink3); }
+        .upload-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .upload-preview {
+            margin-top: 14px;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--line-color);
+            background: var(--paper);
+            position: relative;
+        }
+        .upload-preview img {
+            display: block;
+            width: 100%;
+            max-height: 360px;
+            object-fit: contain;
+            background: var(--paper2);
+        }
+        .upload-preview-remove {
+            position: absolute;
+            top: 8px; right: 8px;
+            background: rgba(18,18,31,.85);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 32px; height: 32px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .ocr-progress {
+            margin-top: 14px;
+            padding: 14px;
+            background: var(--blue-bg);
+            border-radius: var(--radius);
+            display: none;
+            font-size: 0.85rem;
+        }
+        .ocr-progress.show { display: block; }
+        .ocr-progress-bar {
+            height: 4px;
+            background: var(--paper3);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .ocr-progress-fill {
+            height: 100%;
+            background: var(--blue);
+            transition: width .3s;
+            width: 0%;
+        }
+
+        /* ═══════════════════════════════════════════════
+           FOLHA ENEM DIGITAL (melhorada)
+        ═══════════════════════════════════════════════ */
+        .sheet-wrap {
+            background: linear-gradient(180deg, #fff 0%, #fefdfb 100%);
+            position: relative;
+        }
+        .sheet-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--line-color);
+            background: var(--paper2);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .sheet-top-title {
+            font-family: var(--font-d);
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .sheet-counters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .counter {
+            font-family: var(--font-m);
+            font-size: 0.72rem;
+            background: #fff;
+            border: 1px solid var(--line-color);
+            padding: 5px 10px;
+            border-radius: 999px;
+            color: var(--ink3);
+            font-weight: 500;
+        }
+        .counter b { color: var(--ink); font-weight: 700; }
+        .counter.ok { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+        .counter.warn { background: var(--gold-bg); border-color: var(--gold); color: var(--gold); }
+        .counter.danger { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+
+        .draft-zone {
+            border-bottom: 1px solid var(--line-color);
+        }
+        .draft-toggle {
+            width: 100%;
+            background: var(--paper2);
+            border: none;
+            padding: 10px 20px;
+            font-family: var(--font-m);
+            font-size: 0.78rem;
+            color: var(--ink3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: left;
+        }
+        .draft-toggle:hover { background: var(--paper3); }
+        .draft-arrow { transition: transform .2s; display: inline-block; }
+        .draft-body {
+            display: none;
+            padding: 14px 20px;
+            background: var(--paper);
+        }
+        .draft-body.open { display: block; }
+        .draft-textarea {
+            width: 100%;
+            border: 1.5px dashed var(--line-color);
+            background: #fff;
+            padding: 12px;
+            font-family: var(--font-m);
+            font-size: 0.85rem;
+            border-radius: var(--radius);
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        /* MODO DESKTOP: 30 linhas numeradas */
+        .lines-head {
+            display: flex;
+            background: var(--paper3);
+            border-bottom: 1px solid var(--line-color);
+            font-family: var(--font-m);
+            font-size: 0.72rem;
+            color: var(--ink3);
+            padding: 8px 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+        .lines-head span:first-child {
+            width: 50px;
+            text-align: center;
+            border-right: 1px solid var(--line-color);
+        }
+        .lines-head span:last-child { padding-left: 14px; }
+
+        .line-row {
+            display: flex;
+            border-bottom: 1px solid var(--line-color-2);
+            background: #fff;
+        }
+        .line-row:nth-child(even) { background: #fefcf7; }
+        .line-num {
+            width: 50px;
+            text-align: center;
+            font-family: var(--font-m);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 11px 4px;
+            color: var(--ink3);
+            background: var(--paper2);
+            border-right: 1px solid var(--line-color);
+            user-select: none;
+            transition: all .15s;
+        }
+        .line-num.filled { background: var(--ink); color: var(--paper); }
+        .line-num.over { background: var(--red); color: #fff; }
+        .line-inp {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 11px 14px;
+            font-family: var(--font-m);
+            font-size: 0.92rem;
+            line-height: 1.5;
+            min-width: 0;
+            color: var(--ink);
+        }
+        .line-inp:focus { outline: none; background: rgba(183,134,11,.06); }
+        .line-inp.over-limit { background: var(--red-bg); color: var(--red); }
+
+        /* MODO MOBILE: textarea único com numeração visual */
+        .sheet-mobile {
+            display: none;
+            position: relative;
+            background: #fff;
+        }
+        .sheet-mobile-textarea {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 12px 14px 12px 50px;
+            font-family: var(--font-m);
+            font-size: 0.92rem;
+            line-height: 28px; /* deve casar com numbers */
+            min-height: 600px;
+            resize: vertical;
+            color: var(--ink);
+            display: block;
+        }
+        .sheet-mobile-textarea:focus { outline: none; background: rgba(183,134,11,.04); }
+        .sheet-mobile-numbers {
+            position: absolute;
+            top: 0; left: 0;
+            width: 40px;
+            padding-top: 12px;
+            background: var(--paper2);
+            border-right: 1px solid var(--line-color);
+            font-family: var(--font-m);
+            font-size: 0.7rem;
+            color: var(--ink3);
+            text-align: center;
+            user-select: none;
+            pointer-events: none;
+            line-height: 28px;
+            min-height: 100%;
+        }
+        .sheet-mobile-numbers span {
+            display: block;
+            line-height: 28px;
+        }
+        .sheet-mobile-numbers span.over {
+            color: var(--red);
+            font-weight: 700;
+        }
+
+        /* RODAPÉ DA FOLHA */
+        .sheet-footer {
+            padding: 14px 20px;
+            background: var(--paper2);
+            border-top: 1px solid var(--line-color);
+        }
+        .progress-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-family: var(--font-m);
+            font-size: 0.74rem;
+            color: var(--ink3);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .progress-track {
+            height: 6px;
+            background: var(--paper3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), #2dbb6f);
+            transition: width .3s;
+            border-radius: 3px;
+        }
+        .progress-fill.warn { background: linear-gradient(90deg, var(--gold), #d6a81c); }
+        .progress-fill.danger { background: linear-gradient(90deg, var(--red), var(--red-light)); }
+
+        .validation-msg {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+        .validation-msg.ok { background: var(--green-bg); color: var(--green); }
+        .validation-msg.warn { background: var(--gold-bg); color: var(--gold); }
+        .validation-msg.danger { background: var(--red-bg); color: var(--red); }
+
+        .sheet-actions {
+            padding: 14px 20px;
+            background: #fff;
+            border-top: 1px solid var(--line-color);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* ═══════════════════════════════════════════════
+           CONFIGURAÇÃO DE IA (NOVO)
+        ═══════════════════════════════════════════════ */
+        .api-config {
+            background: var(--paper2);
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+        .api-config-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .api-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+        .api-status.ok { background: var(--green-bg); color: var(--green); }
+        .api-status.no { background: var(--gold-bg); color: var(--gold); }
+
+        /* ═══════════════════════════════════════════════
+           LOADING
+        ═══════════════════════════════════════════════ */
+        .loading-box {
+            display: none;
+            text-align: center;
+            padding: 50px 20px;
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            margin-bottom: 18px;
+        }
+        .loading-box.show { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .spinner {
+            width: 44px; height: 44px;
+            border: 4px solid var(--paper3);
+            border-top-color: var(--ink);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-msg {
+            font-family: var(--font-d);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .loading-sub {
+            font-size: 0.85rem;
+            color: var(--ink3);
+        }
+
+        /* ═══════════════════════════════════════════════
+           HERO DE PONTUAÇÃO
+        ═══════════════════════════════════════════════ */
+        .score-hero {
+            background: var(--ink);
+            color: var(--paper);
+            padding: 32px 24px;
+            text-align: center;
+            border-radius: var(--radius);
+            margin-bottom: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        .score-hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(192,57,43,.15), transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(26,82,118,.15), transparent 50%);
+            pointer-events: none;
+        }
+        .score-lbl {
+            font-family: var(--font-m);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: rgba(247,243,236,.6);
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .score-num {
+            font-family: var(--font-d);
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 8px;
+            position: relative;
+        }
+        .score-num.hi { color: #6ed99d; }
+        .score-num.mid { color: #ffc857; }
+        .score-num.lo { color: #ff8a7a; }
+        .score-of {
+            font-size: 0.86rem;
+            color: rgba(247,243,236,.7);
+            position: relative;
+        }
+        .score-level {
+            font-family: var(--font-d);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 12px;
+            color: var(--paper);
+            position: relative;
+        }
+
+        /* ═══════════════════════════════════════════════
+           CHARTS
+        ═══════════════════════════════════════════════ */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .chart-wrap {
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+        .chart-inner {
+            position: relative;
+            height: 280px;
+        }
+
+        /* ═══════════════════════════════════════════════
+           COMPETÊNCIAS
+        ═══════════════════════════════════════════════ */
+        .comp-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .comp-card {
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: box-shadow .15s;
+        }
+        .comp-card:hover { box-shadow: var(--shadow); }
+        .comp-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: var(--paper2);
+            border-bottom: 1px solid var(--line-color);
+        }
+        .comp-label {
+            font-family: var(--font-m);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--ink3);
+            font-weight: 600;
+        }
+        .comp-pts {
+            font-family: var(--font-d);
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+        .comp-pts.hi { color: var(--green); }
+        .comp-pts.mid { color: var(--gold); }
+        .comp-pts.lo { color: var(--red); }
+        .comp-body { padding: 16px 18px; }
+        .comp-title {
+            font-family: var(--font-d);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+        .comp-rubric {
+            font-family: var(--font-m);
+            font-size: 0.74rem;
+            color: var(--ink3);
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: var(--paper);
+            border-left: 3px solid var(--line-color);
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+        .tag-list { display: flex; flex-direction: column; gap: 6px; }
+        .tag-item {
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            border-left: 3px solid;
+        }
+        .tag-item.good { background: var(--green-bg); border-color: var(--green); color: #0e5a30; }
+        .tag-item.bad { background: var(--red-bg); border-color: var(--red); color: #8e1f15; }
+        .tag-item.tip { background: var(--blue-bg); border-color: var(--blue); color: #0d3d5e; }
+        .tag-sec-head {
+            font-family: var(--font-m);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--ink3);
+            margin: 12px 0 6px;
+            font-weight: 600;
+        }
+
+        /* ═══════════════════════════════════════════════
+           TEXTO ANOTADO (NOVO)
+        ═══════════════════════════════════════════════ */
+        .annotated-text {
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            font-family: var(--font-m);
+            font-size: 0.9rem;
+            line-height: 2;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .annotation {
+            background: var(--gold-bg);
+            border-bottom: 2px solid var(--gold);
+            padding: 0 2px;
+            cursor: help;
+            position: relative;
+            border-radius: 2px;
+        }
+        .annotation.error {
+            background: var(--red-bg);
+            border-color: var(--red);
+        }
+        .annotation.warn {
+            background: var(--gold-bg);
+            border-color: var(--gold);
+        }
+        .annotation.good {
+            background: var(--green-bg);
+            border-color: var(--green);
+        }
+        .annotation:hover {
+            filter: brightness(.95);
+        }
+        .annotation-tooltip {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--ink);
+            color: var(--paper);
+            padding: 8px 12px;
+            border-radius: var(--radius);
+            font-family: var(--font-b);
+            font-size: 0.78rem;
+            white-space: normal;
+            min-width: 200px;
+            max-width: 280px;
+            z-index: 10;
+            box-shadow: var(--shadow-lg);
+            line-height: 1.4;
+        }
+        .annotation:hover .annotation-tooltip { display: block; }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            padding: 10px 14px;
+            background: var(--paper2);
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+        }
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .legend-swatch {
+            width: 14px; height: 14px;
+            border-radius: 2px;
+            border-bottom: 2px solid;
+        }
+        .legend-swatch.error { background: var(--red-bg); border-color: var(--red); }
+        .legend-swatch.warn { background: var(--gold-bg); border-color: var(--gold); }
+        .legend-swatch.good { background: var(--green-bg); border-color: var(--green); }
+
+        /* ═══════════════════════════════════════════════
+           COMENTÁRIOS DA CORREÇÃO
+        ═══════════════════════════════════════════════ */
+        .feedback-summary {
+            background: linear-gradient(135deg, var(--paper2), var(--paper));
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            margin-bottom: 18px;
+            border-left: 4px solid var(--ink);
+        }
+        .feedback-summary h3 {
+            font-family: var(--font-d);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        .feedback-summary p {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--ink2);
+        }
+
+        /* ═══════════════════════════════════════════════
+           RANKING
+        ═══════════════════════════════════════════════ */
+        .week-badge {
+            background: linear-gradient(135deg, var(--red), var(--red-light));
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 14px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .filter-chip {
+            background: #fff;
+            border: 1.5px solid var(--line-color);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all .15s;
+            font-family: var(--font-b);
+        }
+        .filter-chip:hover { border-color: var(--ink); }
+        .filter-chip.active {
+            background: var(--ink);
+            color: var(--paper);
+            border-color: var(--ink);
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .stat-box {
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            padding: 14px;
+            text-align: center;
+        }
+        .stat-label {
+            font-family: var(--font-m);
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--ink3);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .stat-value {
+            font-family: var(--font-d);
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+        .rank-list { display: flex; flex-direction: column; gap: 8px; }
+        .rank-item {
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all .15s;
+        }
+        .rank-item:hover { box-shadow: var(--shadow); border-color: var(--ink3); }
+        .rank-pos {
+            font-family: var(--font-d);
+            font-size: 1.4rem;
+            font-weight: 800;
+            min-width: 50px;
+            text-align: center;
+            color: var(--ink3);
+        }
+        .rank-pos.p1 { color: var(--gold); }
+        .rank-pos.p2 { color: #999; }
+        .rank-pos.p3 { color: #cd7f32; }
+        .rank-info { flex: 1; min-width: 0; }
+        .rank-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .rank-theme {
+            font-size: 0.78rem;
+            color: var(--ink3);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .rank-score {
+            font-family: var(--font-d);
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .empty-state {
+            background: #fff;
+            border: 2px dashed var(--line-color);
+            border-radius: var(--radius);
+            padding: 50px 20px;
+            text-align: center;
+            color: var(--ink3);
+        }
+        .empty-state h3 {
+            font-family: var(--font-d);
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: var(--ink);
+        }
+
+        /* ═══════════════════════════════════════════════
+           ADMIN
+        ═══════════════════════════════════════════════ */
+        .admin-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .admin-item {
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            justify-content: space-between;
+        }
+        .admin-item-info { flex: 1; min-width: 0; }
+        .admin-item-info h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .admin-item-info p {
+            font-size: 0.78rem;
+            color: var(--ink3);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .admin-score {
+            font-family: var(--font-d);
+            font-size: 1.6rem;
+            font-weight: 800;
+            min-width: 80px;
+            text-align: right;
+        }
+        .admin-score small {
+            display: block;
+            font-size: 0.65rem;
+            color: var(--ink3);
+            font-weight: 400;
+            font-family: var(--font-b);
+        }
+
+        /* ═══════════════════════════════════════════════
+           SETUP STEPS
+        ═══════════════════════════════════════════════ */
+        .setup-step {
+            display: flex;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line-color-2);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+        .setup-step:last-child { border-bottom: none; }
+        .setup-step-num {
+            background: var(--ink);
+            color: var(--paper);
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+        code {
+            background: var(--paper2);
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-family: var(--font-m);
+            font-size: 0.82em;
+            color: var(--red);
+        }
+
+        /* ═══════════════════════════════════════════════
+           PLAGIARISM
+        ═══════════════════════════════════════════════ */
+        .plag-hero {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .plag-score-card {
+            background: #fff;
+            border: 1.5px solid var(--line-color);
+            border-radius: var(--radius);
+            padding: 18px 14px;
+            text-align: center;
+            border-top: 4px solid var(--ink3);
+        }
+        .plag-score-card.safe { border-top-color: var(--green); }
+        .plag-score-card.medium { border-top-color: var(--gold); }
+        .plag-score-card.danger { border-top-color: var(--red); }
+        .plag-card-icon { font-size: 1.6rem; margin-bottom: 6px; }
+        .plag-card-label {
+            font-family: var(--font-m);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--ink3);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .plag-card-value {
+            font-family: var(--font-d);
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+        .plag-card-value.safe { color: var(--green); }
+        .plag-card-value.medium { color: var(--gold); }
+        .plag-card-value.danger { color: var(--red); }
+        .plag-card-sub {
+            font-size: 0.76rem;
+            color: var(--ink3);
+            margin-top: 4px;
+        }
+        .verdict-box {
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-left: 5px solid;
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 16px;
+        }
+        .verdict-box.safe { border-left-color: var(--green); background: var(--green-bg); }
+        .verdict-box.medium { border-left-color: var(--gold); background: var(--gold-bg); }
+        .verdict-box.danger { border-left-color: var(--red); background: var(--red-bg); }
+        .verdict-title {
+            font-family: var(--font-d);
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .verdict-text { font-size: 0.88rem; line-height: 1.6; }
+        .plag-detail-section {
+            background: #fff;
+            border: 1px solid var(--line-color);
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        .plag-detail-head {
+            padding: 12px 18px;
+            background: var(--paper2);
+            border-bottom: 1px solid var(--line-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+        .plag-detail-head h3 {
+            font-family: var(--font-d);
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+        .plag-detail-body { padding: 16px 20px; }
+        .metric-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line-color-2);
+            flex-wrap: wrap;
+        }
+        .metric-row:last-child { border-bottom: none; }
+        .metric-row > div:first-child { flex: 1; min-width: 220px; }
+        .metric-label { font-size: 0.86rem; }
+        .metric-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 200px;
+            flex-wrap: wrap;
+        }
+        .metric-bar {
+            width: 100px;
+            height: 6px;
+            background: var(--paper3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .metric-bar-fill {
+            height: 100%;
+            transition: width .3s;
+            border-radius: 3px;
+        }
+        .metric-val {
+            font-family: var(--font-m);
+            font-size: 0.82rem;
+            font-weight: 700;
+            min-width: 60px;
+        }
+        .metric-badge {
+            font-family: var(--font-m);
+            font-size: 0.66rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            font-weight: 600;
+        }
+        .badge-safe { background: var(--green-bg); color: var(--green); }
+        .badge-medium { background: var(--gold-bg); color: var(--gold); }
+        .badge-danger { background: var(--red-bg); color: var(--red); }
+        .similarity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line-color-2);
+        }
+        .similarity-item:last-child { border-bottom: none; }
+        .sim-pct {
+            font-family: var(--font-d);
+            font-size: 1.3rem;
+            font-weight: 800;
+            min-width: 60px;
+            text-align: center;
+        }
+        .sim-pct.high { color: var(--red); }
+        .sim-pct.med { color: var(--gold); }
+        .sim-pct.low { color: var(--green); }
+        .sim-info { flex: 1; min-width: 0; }
+        .sim-name { font-weight: 600; font-size: 0.9rem; }
+        .sim-theme { font-size: 0.78rem; color: var(--ink3); }
+        .orth-tip {
+            background: var(--blue-bg);
+            border-left: 3px solid var(--blue);
+            padding: 8px 14px;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            font-size: 0.86rem;
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+        .orth-err {
+            background: var(--red-bg);
+            border-left: 3px solid var(--red);
+            padding: 8px 14px;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            font-size: 0.86rem;
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+
+        /* ═══════════════════════════════════════════════
+           MODAL
+        ═══════════════════════════════════════════════ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(18,18,31,.7);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            max-width: 700px;
+            width: 100%;
+            max-height: 92vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-xl);
+        }
+        .modal-head {
+            background: var(--paper2);
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--line-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-head h3 {
+            font-family: var(--font-d);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--ink3);
+            width: 32px; height: 32px;
+            border-radius: 50%;
+        }
+        .modal-close:hover { background: var(--paper3); color: var(--ink); }
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* ═══════════════════════════════════════════════
+           SHEET RUBRIC (níveis ENEM)
+        ═══════════════════════════════════════════════ */
+        .level-pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-family: var(--font-m);
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+        .level-pill.l0 { background: #ffe5e0; color: var(--red); }
+        .level-pill.l40 { background: #ffe5e0; color: var(--red); }
+        .level-pill.l80 { background: #fff0d0; color: var(--gold); }
+        .level-pill.l120 { background: #fff0d0; color: var(--gold); }
+        .level-pill.l160 { background: #d4eddc; color: var(--green); }
+        .level-pill.l200 { background: #c5e8d2; color: var(--green); }
+
+        /* ═══════════════════════════════════════════════
+           RESPONSIVIDADE — MOBILE FIRST OVERRIDE
+        ═══════════════════════════════════════════════ */
+        @media (max-width: 900px) {
+            .charts-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .plag-hero { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 760px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .page { padding: 16px 14px calc(40px + var(--safe-bottom)); }
+            .masthead-inner { padding: 12px 16px; }
+            .logo-name { font-size: 1.4rem; }
+            .logo-tag { display: none; }
+            .navbar { top: 49px; }
+            .nav-btn { padding: 12px 14px; font-size: 0.82rem; }
+            .card-head { padding: 12px 16px; }
+            .card-head h2 { font-size: 1rem; }
+            .card-body { padding: 16px; }
+            .mode-content { padding: 16px; }
+            .mode-tabs { padding: 10px 10px 0; gap: 4px; }
+            .mode-tab { padding: 12px 6px 14px; font-size: 0.74rem; }
+            .mode-tab .mode-icon { font-size: 1.4rem; }
+            .score-num { font-size: 3.6rem; }
+            .score-hero { padding: 24px 16px; }
+            .chart-inner { height: 260px; }
+            .comp-head { padding: 12px 14px; }
+            .comp-body { padding: 14px; }
+            .annotated-text { padding: 14px; font-size: 0.88rem; }
+
+            /* MUDANÇA: no mobile, esconder folha de 30 linhas e mostrar textarea */
+            .lines-head { display: none; }
+            #linesContainer { display: none; }
+            .sheet-mobile { display: block; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .stat-value { font-size: 1.2rem; }
+            .rank-pos { font-size: 1.2rem; min-width: 40px; }
+            .rank-name { font-size: 0.88rem; }
+            .rank-score { font-size: 1.1rem; }
+            .sheet-actions { flex-direction: column; }
+            .sheet-actions .btn { width: 100%; }
+            .upload-actions { flex-direction: column; }
+            .upload-actions .btn { width: 100%; }
+            .score-num { font-size: 3rem; }
+            .feedback-summary { padding: 16px; }
+            .modal-box { max-height: 96vh; border-radius: var(--radius); }
+            .modal-body { padding: 16px; }
+        }
+
+        /* PRINT (corretor pode imprimir) */
+        @media print {
+            .masthead, .navbar, .sheet-actions, .btn, #toastHost { display: none !important; }
+            .page { padding: 0; }
+            .card { break-inside: avoid; box-shadow: none; }
+        }
+/* ═══════════════════════════════════════════════
+   CLASSES COMPLEMENTARES (renderização dinâmica)
+═══════════════════════════════════════════════ */
+.week-badge {
+    display: inline-block;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #f3d97a 0%, #e8c34d 100%);
+    color: #5c4116;
+    border-radius: var(--radius);
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+    border: 1.5px solid #d9a82c;
+}
+.stat-pill {
+    display: inline-block;
+    padding: 8px 14px;
+    background: var(--paper2);
+    border: 1px solid var(--line-color);
+    border-radius: 999px;
+    font-size: 0.82rem;
+    margin-right: 8px;
+    margin-bottom: 6px;
+    color: var(--ink2);
+}
+.stat-pill strong { color: var(--ink1); font-size: 1.05rem; margin-right: 4px; }
+.rank-item .pos {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--paper2); color: var(--ink2);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-family: var(--font-d); font-size: 0.95rem;
+    flex-shrink: 0;
+}
+.rank-item .pos.p1 { background: #ffd34d; color: #5c4116; }
+.rank-item .pos.p2 { background: #d0d0d0; color: #333; }
+.rank-item .pos.p3 { background: #cd884a; color: #fff; }
+.rank-meta { font-size: 0.78rem; color: var(--ink3); margin-top: 4px; }
+.rank-meta span { margin-right: 10px; }
+.admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.admin-actions .btn { padding: 6px 12px; font-size: 0.78rem; }
+.btn-danger {
+    background: #e74c3c; color: #fff; border: 1.5px solid #c0392b;
+}
+.btn-danger:hover { background: #c0392b; }
+.tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    margin: 3px 4px 3px 0;
+    font-weight: 600;
+}
+.tag.good { background: #e8f5e9; color: #1e8449; border: 1px solid #a8d5a8; }
+.tag.bad { background: #fce4e4; color: #c0392b; border: 1px solid #e8a8a8; }
+.tag.tip { background: #fff3cd; color: #856404; border: 1px solid #f3d97a; }
+.plag-score {
+    font-family: var(--font-d);
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1;
+}
+.plag-label { font-size: 0.85rem; color: var(--ink3); margin-top: 8px; }
+.metric-name { color: var(--ink2); font-size: 0.84rem; }
+.card-title {
+    font-family: var(--font-d);
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: var(--ink1);
+}
+.loading {
+    text-align: center;
+    padding: 40px 20px;
+}
+.loading p { margin-top: 12px; color: var(--ink3); font-size: 0.9rem; }
+
+
+        /* ═══════════════════════════════════════════════
+           ENEMIA 3.0 — VISUAL MODERNO (claro/escuro)
+           Tudo abaixo sobrepõe o estilo antigo.
+        ═══════════════════════════════════════════════ */
+        :root {
+            --ink: #0F172A; --ink1: #0F172A; --ink2: #334155; --ink3: #64748B; --ink-light: #94A3B8;
+            --paper: #F3F5FB; --paper2: #ECF0F8; --paper-2: #ECF0F8; --paper3: #E0E6F2; --paper4: #C9D2E3;
+            --card: #FFFFFF; --card-2: #F8FAFF;
+            --brand: #3B5BFD; --brand-ink: #FFFFFF; --brand-soft: #E9EDFF;
+            --accent: #FF7A45; --accent-soft: #FFEDE4;
+            --grad: linear-gradient(135deg, #3B5BFD 0%, #00A6FF 100%);
+            --grad-warm: linear-gradient(135deg, #FF7A45 0%, #FFB547 100%);
+            --red: #E5484D; --red-light: #F06A6E; --red-bg: #FDECEC; --red-ink: #9B1C20;
+            --blue: #3B5BFD; --blue-bg: #E9EDFF; --blue-ink: #2236A8;
+            --green: #12A27A; --green-bg: #E2F6EF; --green-ink: #0B6B50;
+            --gold: #D97706; --gold-bg: #FFF3DD; --gold-ink: #8A4B04;
+            --purple: #8B5CF6;
+            --line-color: #E1E7F2; --line-color-2: #EDF1F7; --border: #E1E7F2;
+            --font-d: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+            --font-b: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-m: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+            --font-serif: 'Bricolage Grotesque', system-ui, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(15,23,42,.05);
+            --shadow: 0 1px 2px rgba(15,23,42,.05), 0 10px 30px -18px rgba(15,23,42,.35);
+            --shadow-lg: 0 18px 40px -20px rgba(15,23,42,.45);
+            --shadow-xl: 0 30px 70px -30px rgba(15,23,42,.6);
+            --radius: 14px; --radius-lg: 20px; --rad: 14px;
+            --head-h: 64px;
+            color-scheme: light;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --ink: #E8EDF7; --ink1: #F2F5FB; --ink2: #C5CEDE; --ink3: #8E9AB2; --ink-light: #6B7894;
+                --paper: #0A0F1E; --paper2: #121A2E; --paper-2: #121A2E; --paper3: #1B2540; --paper4: #2A3657;
+                --card: #10172B; --card-2: #141D35;
+                --brand: #7B93FF; --brand-ink: #0A0F1E; --brand-soft: #1B2552;
+                --accent: #FF9466; --accent-soft: #3A2016;
+                --grad: linear-gradient(135deg, #5B78FF 0%, #22B8FF 100%);
+                --red: #FF6B70; --red-light: #FF8A8E; --red-bg: #3A151C; --red-ink: #FFB3B6;
+                --blue: #7B93FF; --blue-bg: #1A2350; --blue-ink: #C4CFFF;
+                --green: #34D3A0; --green-bg: #0F3329; --green-ink: #9BEFD2;
+                --gold: #FBBF24; --gold-bg: #38290B; --gold-ink: #FDE3A0;
+                --line-color: #222E4D; --line-color-2: #1A2442; --border: #222E4D;
+                --shadow: 0 1px 2px rgba(0,0,0,.35), 0 14px 34px -20px rgba(0,0,0,.9);
+                --shadow-lg: 0 20px 44px -20px rgba(0,0,0,.9);
+                --shadow-xl: 0 30px 70px -30px rgba(0,0,0,.95);
+                color-scheme: dark;
+            }
+        }
+        :root[data-theme="dark"] {
+            --ink: #E8EDF7; --ink1: #F2F5FB; --ink2: #C5CEDE; --ink3: #8E9AB2; --ink-light: #6B7894;
+            --paper: #0A0F1E; --paper2: #121A2E; --paper-2: #121A2E; --paper3: #1B2540; --paper4: #2A3657;
+            --card: #10172B; --card-2: #141D35;
+            --brand: #7B93FF; --brand-ink: #0A0F1E; --brand-soft: #1B2552;
+            --accent: #FF9466; --accent-soft: #3A2016;
+            --grad: linear-gradient(135deg, #5B78FF 0%, #22B8FF 100%);
+            --red: #FF6B70; --red-light: #FF8A8E; --red-bg: #3A151C; --red-ink: #FFB3B6;
+            --blue: #7B93FF; --blue-bg: #1A2350; --blue-ink: #C4CFFF;
+            --green: #34D3A0; --green-bg: #0F3329; --green-ink: #9BEFD2;
+            --gold: #FBBF24; --gold-bg: #38290B; --gold-ink: #FDE3A0;
+            --line-color: #222E4D; --line-color-2: #1A2442; --border: #222E4D;
+            --shadow: 0 1px 2px rgba(0,0,0,.35), 0 14px 34px -20px rgba(0,0,0,.9);
+            --shadow-lg: 0 20px 44px -20px rgba(0,0,0,.9);
+            --shadow-xl: 0 30px 70px -30px rgba(0,0,0,.95);
+            color-scheme: dark;
+        }
+
+        html, body { background: var(--paper); }
+        body { background-image: none; font-family: var(--font-b); color: var(--ink); transition: background .25s, color .25s; }
+        ::selection { background: var(--brand); color: var(--brand-ink); }
+        :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: 10px; }
+
+        /* Cabeçalho */
+        .masthead { background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line-color); }
+        .masthead-inner { padding: 10px 24px; min-height: var(--head-h); }
+        .logo { align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+        .logo-mark { width: 42px; height: 42px; flex: none; filter: drop-shadow(0 6px 14px rgba(59,91,253,.35)); }
+        .logo-text { display: flex; flex-direction: column; line-height: 1.05; }
+        .logo-name { font-family: var(--font-d); font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+        .logo-name em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .logo-tag { border: 0; padding: 0; color: var(--ink3); font-size: .62rem; letter-spacing: .16em; }
+        .head-actions { display: flex; align-items: center; gap: 8px; }
+        .theme-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--line-color); background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform .15s, border-color .15s; }
+        .theme-btn:hover { border-color: var(--brand); transform: rotate(-12deg); }
+        .theme-btn svg { width: 20px; height: 20px; }
+        .db-pill { font-family: var(--font-b); font-size: .75rem; padding: 8px 12px; border-radius: 999px; }
+        .db-pill.ok { background: var(--green-bg); color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 35%, transparent); }
+        .db-pill.loc { background: var(--gold-bg); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+
+        /* Navegação: pílulas no computador, barra inferior no celular */
+        .navbar { top: var(--head-h); background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line-color); box-shadow: none; }
+        .nav-inner { padding: 8px 16px; gap: 6px; }
+        .nav-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 0; border-radius: 999px; color: var(--ink3); font-weight: 700; font-size: .88rem; }
+        .nav-btn svg { width: 19px; height: 19px; flex: none; }
+        .nav-btn:hover { background: var(--paper2); color: var(--ink); }
+        .nav-btn.active { background: var(--brand-soft); color: var(--brand); border: 0; }
+        @media (max-width: 760px) {
+            :root { --head-h: 58px; }
+            .masthead-inner { padding: 8px 14px; }
+            .logo-mark { width: 36px; height: 36px; }
+            .logo-name { font-size: 1.2rem; }
+            .db-pill { padding: 7px 10px; font-size: .7rem; }
+            .navbar { position: fixed; top: auto; bottom: 0; left: 0; right: 0; z-index: 120; background: color-mix(in srgb, var(--card) 92%, transparent); border-top: 1px solid var(--line-color); border-bottom: 0; padding-bottom: var(--safe-bottom); }
+            .nav-inner { padding: 6px 4px; gap: 0; justify-content: space-around; overflow: visible; }
+            .nav-btn { flex: 1; flex-direction: column; gap: 3px; padding: 6px 2px; font-size: .66rem; border-radius: 12px; min-width: 0; }
+            .nav-btn svg { width: 22px; height: 22px; }
+            .nav-btn.active { background: transparent; }
+            .nav-btn.active svg { transform: translateY(-1px); }
+            .nav-btn.active::before { content: ""; position: absolute; top: -6px; left: 30%; right: 30%; height: 3px; border-radius: 0 0 4px 4px; background: var(--brand); }
+            .page { padding-bottom: calc(96px + var(--safe-bottom)) !important; }
+            #toastHost { bottom: calc(86px + var(--safe-bottom)); }
+        }
+
+        .page { padding-top: 22px; }
+        .panel.active { animation: panelIn .35s cubic-bezier(.2,.8,.2,1); }
+        @keyframes panelIn { from { opacity: 0; transform: translateY(10px) scale(.995); } to { opacity: 1; transform: none; } }
+
+        /* Saudação no topo do painel de avaliação */
+        .hello { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; padding: 20px 22px; border-radius: var(--radius-lg); background: var(--grad); color: #fff; box-shadow: var(--shadow-lg); position: relative; overflow: hidden; }
+        .hello::after { content: ""; position: absolute; right: -40px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.12); }
+        .hello h1 { font-family: var(--font-d); font-weight: 800; font-size: clamp(1.3rem, 3.6vw, 1.8rem); letter-spacing: -0.02em; line-height: 1.1; }
+        .hello p { opacity: .9; font-size: .92rem; margin-top: 4px; max-width: 52ch; }
+        .hello-steps { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
+        .hello-steps span { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28); padding: 6px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+
+        /* Superfícies */
+        .card, .loading-box, .annotated-text, .chart-wrap, .comp-card, .stat-box, .rank-item, .empty-state, .admin-item,
+        .plag-score-card, .plag-detail-section, .modal-box, .filter-chip, .counter, .sheet-actions, .sheet-mobile, .line-row { background: var(--card); }
+        .card { border-radius: var(--radius-lg); border-color: var(--line-color); box-shadow: var(--shadow); }
+        .card:hover { box-shadow: var(--shadow); }
+        .card-head { background: transparent; border-bottom: 1px solid var(--line-color); padding: 16px 20px; }
+        .card-head h2 { font-family: var(--font-d); font-weight: 700; letter-spacing: -0.01em; }
+        .line-row:nth-child(even) { background: var(--card-2); }
+        .verdict-box { background: var(--card); }
+
+        /* Campos */
+        .field label { font-family: var(--font-b); text-transform: none; letter-spacing: 0; font-size: .82rem; font-weight: 700; color: var(--ink2); }
+        .field input[type="text"], .field input[type="email"], .field input[type="password"], .field input[type="url"], .field textarea, .field select,
+        #ocrText, #pasteText, #plagText, .draft-textarea { border-radius: 12px !important; background: var(--paper) !important; color: var(--ink) !important; border-color: var(--line-color) !important; }
+        .field input:focus, .field textarea:focus, .field select:focus, #ocrText:focus, #pasteText:focus, #plagText:focus, .draft-textarea:focus { border-color: var(--brand) !important; background: var(--card) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); outline: none; }
+        ::placeholder { color: var(--ink-light); }
+
+        /* Botões */
+        .btn { border-radius: 12px; font-weight: 700; letter-spacing: .005em; transition: transform .12s, box-shadow .15s, background .15s, filter .15s; }
+        .btn:hover:not(:disabled) { transform: translateY(-1px); }
+        .btn-ink { background: var(--grad); color: #fff; box-shadow: 0 10px 22px -12px rgba(59,91,253,.8); }
+        .btn-ink:hover:not(:disabled) { background: var(--grad); filter: brightness(1.06); }
+        .btn-green { background: var(--green); color: #fff; }
+        .btn-green:hover:not(:disabled) { background: var(--green); filter: brightness(1.08); }
+        .btn-blue { background: var(--blue); color: #fff; }
+        .btn-blue:hover:not(:disabled) { background: var(--blue); filter: brightness(1.08); }
+        .btn-red, .btn-danger { background: var(--red); color: #fff; border: 0; }
+        .btn-red:hover:not(:disabled), .btn-danger:hover { background: var(--red); filter: brightness(1.08); }
+        .btn-ghost { background: var(--card); color: var(--ink); border: 1.5px solid var(--line-color); }
+        .btn-ghost:hover:not(:disabled) { background: var(--paper2); border-color: var(--brand); color: var(--brand); }
+        :root[data-theme="dark"] .btn-green, :root[data-theme="dark"] .btn-blue, :root[data-theme="dark"] .btn-red { color: #0A0F1E; }
+
+        /* Alertas e etiquetas: cores legíveis nos dois temas */
+        .alert { border-radius: 12px; border-left-width: 4px; }
+        .alert-info { color: var(--blue-ink); } .alert-ok { color: var(--green-ink); } .alert-err { color: var(--red-ink); } .alert-warn { color: var(--gold-ink); }
+        .tag-item { border-radius: 10px; }
+        .tag-item.good { color: var(--green-ink); } .tag-item.bad { color: var(--red-ink); } .tag-item.tip { color: var(--blue-ink); }
+        .tag.good { background: var(--green-bg); color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, transparent); }
+        .tag.bad { background: var(--red-bg); color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, transparent); }
+        .tag.tip { background: var(--gold-bg); color: var(--gold); border-color: color-mix(in srgb, var(--gold) 35%, transparent); }
+        .level-pill.l0, .level-pill.l40 { background: var(--red-bg); }
+        .level-pill.l80, .level-pill.l120 { background: var(--gold-bg); }
+        .level-pill.l160, .level-pill.l200 { background: var(--green-bg); }
+        code { background: var(--paper2); color: var(--accent); border-radius: 6px; }
+
+        /* Modos de entrada viram um seletor segmentado */
+        .mode-tabs { background: transparent; border-bottom: 0; padding: 16px 16px 4px; gap: 8px; }
+        .mode-tab { border: 1.5px solid var(--line-color) !important; border-radius: 14px !important; background: var(--paper); color: var(--ink3); font-weight: 700; transition: all .15s; }
+        .mode-tab:hover { background: var(--paper2); color: var(--ink); }
+        .mode-tab.active { background: var(--brand-soft); color: var(--brand); border-color: var(--brand) !important; box-shadow: 0 8px 18px -14px var(--brand); }
+        .mode-tab.active::after { display: none; }
+
+        /* Folha de redação */
+        .sheet-top, .sheet-footer, .lines-head, .draft-toggle, .draft-body, .sheet-mobile-numbers, .line-num { background: var(--paper2); }
+        .sheet-top-title { font-family: var(--font-d); }
+        .line-num.filled { background: var(--brand); color: var(--brand-ink); }
+        .line-num.over { background: var(--red); color: #fff; }
+        .line-inp:focus, .sheet-mobile-textarea:focus { background: color-mix(in srgb, var(--brand) 6%, transparent); }
+        .counter { border-radius: 999px; }
+        .progress-track { height: 8px; border-radius: 99px; }
+        .progress-fill { background: var(--grad); border-radius: 99px; }
+        .progress-fill.warn { background: var(--grad-warm); }
+        .validation-msg { border-radius: 10px; }
+        .upload-zone { border-radius: var(--radius-lg); border-color: var(--paper4); background: var(--paper); }
+        .upload-zone:hover { border-color: var(--brand); background: var(--brand-soft); }
+        .upload-title { font-family: var(--font-d); }
+        .ocr-progress-fill { background: var(--grad); }
+
+        /* Resultado */
+        .score-hero { background: var(--grad); color: #fff; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+        .score-hero::before { background: radial-gradient(circle at 15% 10%, rgba(255,255,255,.22), transparent 45%), radial-gradient(circle at 90% 90%, rgba(255,122,69,.35), transparent 50%); }
+        .score-lbl { color: rgba(255,255,255,.8); font-family: var(--font-b); font-weight: 700; }
+        .score-num { font-family: var(--font-d); font-weight: 800; letter-spacing: -0.04em; color: #fff !important; text-shadow: 0 6px 30px rgba(0,0,0,.18); }
+        .score-of { color: rgba(255,255,255,.85); }
+        .score-level { color: #fff; display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); padding: 6px 14px; border-radius: 999px; font-family: var(--font-b); font-size: .9rem; }
+        .feedback-summary { background: var(--card); border-radius: var(--radius-lg); border: 1px solid var(--line-color); border-left: 5px solid var(--brand); box-shadow: var(--shadow); }
+        .feedback-summary p { color: var(--ink2); }
+        .chart-wrap, .comp-card, .annotated-text { border-radius: var(--radius-lg); border-color: var(--line-color); }
+        .comp-head { background: transparent; }
+        .comp-rubric { background: var(--paper); border-radius: 0 10px 10px 0; }
+        .annotation-tooltip { background: var(--ink); color: var(--paper); border-radius: 10px; }
+        .legend { background: var(--paper2); border-radius: 12px; }
+
+        /* Ranking */
+        .week-badge { background: var(--grad-warm); color: #fff; border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); font-family: var(--font-d); font-size: 1rem; }
+        .filter-chip { border-radius: 999px; color: var(--ink2); font-weight: 600; }
+        .filter-chip:hover { border-color: var(--brand); color: var(--brand); }
+        .filter-chip.active { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+        .stat-box { border-radius: var(--radius); box-shadow: var(--shadow); }
+        .stat-value { font-family: var(--font-d); background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .stat-pill { background: var(--card); }
+        .rank-item { border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+        .rank-item:hover { border-color: var(--brand); transform: translateX(3px); }
+        .rank-item .pos { background: var(--paper2); color: var(--ink2); }
+        .rank-item .pos.p1 { background: linear-gradient(135deg,#FFD84D,#FFB000); color: #4A3300; box-shadow: 0 6px 16px -8px #FFB000; }
+        .rank-item .pos.p2 { background: linear-gradient(135deg,#E6EAF0,#B9C2CF); color: #253041; }
+        .rank-item .pos.p3 { background: linear-gradient(135deg,#F2B07E,#C9783E); color: #fff; }
+        .empty-state { border-radius: var(--radius-lg); border-color: var(--paper4); }
+        .setup-step-num { background: var(--brand); color: var(--brand-ink); }
+        .admin-item { border-radius: var(--radius); }
+
+        /* Plágio */
+        .plag-score-card, .plag-detail-section { border-radius: var(--radius); }
+        .plag-detail-head { background: var(--paper2); }
+        .metric-bar { background: var(--paper3); }
+
+        /* Modal e avisos */
+        .modal-overlay { background: rgba(5,9,20,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+        .modal-box { border-radius: 22px; border: 1px solid var(--line-color); }
+        .modal-head { background: transparent; }
+        .toast { background: var(--ink); color: var(--paper); border-radius: 14px; font-weight: 600; }
+        .spinner { border-color: var(--paper3); border-top-color: var(--brand); }
+        .loading-box { border-radius: var(--radius-lg); }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--paper4); border-radius: 99px; border: 2px solid var(--paper); }
+        ::-webkit-scrollbar-track { background: transparent; }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body>
+
+<!-- ══ CABEÇALHO ══ -->
+<header class="masthead">
+    <div class="masthead-inner">
+        <a class="logo" href="#" onclick="switchTab('evaluate');return false;" aria-label="EnemIA, início">
+            <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B5BFD"/><stop offset="1" stop-color="#00A6FF"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lg1)"/><path d="M18 46V18h20M18 32h15M18 46h20" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 30l4-9 4 9-9-4 9-4" fill="#FFB547"/><circle cx="47" cy="44" r="5" fill="#FF7A45"/></svg>
+            <span class="logo-text"><span class="logo-name">Enem<em>IA</em></span><span class="logo-tag">Avaliador de redações</span></span>
+        </a>
+        <div class="head-actions">
+            <div id="dbPill" class="db-pill loc" hidden>⚠ Local</div>
+            <button class="theme-btn" id="themeBtn" type="button" aria-label="Alternar tema claro ou escuro" title="Tema claro/escuro"></button>
+        </div>
+    </div>
+</header>
+
+<!-- ══ NAVEGAÇÃO ══ -->
+<nav class="navbar" aria-label="Seções">
+    <div class="nav-inner">
+        <button class="nav-btn active" data-tab="evaluate" onclick="switchTab('evaluate')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Avaliar</span></button>
+        <button class="nav-btn" data-tab="ranking" onclick="switchTab('ranking')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Ranking</span></button>
+        <button class="nav-btn" data-tab="plagiarism" onclick="switchTab('plagiarism')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Anti-plágio</span></button>
+        <button class="nav-btn" data-tab="manage" onclick="switchTab('manage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Gerenciar</span></button>
+        
+    </div>
+</nav>
+
+<div class="page">
+
+    <!-- ═══════════════════════════════
+         PAINEL 1 – AVALIAR REDAÇÃO
+    ═══════════════════════════════ -->
+    <div id="panelEvaluate" class="panel active">
+
+        <section class="hello" aria-label="Boas-vindas">
+            <div style="position:relative;z-index:1">
+                <h1>Bora treinar a redação?</h1>
+                <p>Escreva, fotografe ou cole seu texto e receba a nota estimada nas 5 competências do ENEM.</p>
+            </div>
+            <div class="hello-steps"><span>1 · Seus dados</span><span>2 · Escreva</span><span>3 · Veja a nota</span></div>
+        </section>
+
+        <!-- Dados do estudante -->
+        <div class="card">
+            <div class="card-head">
+                <h2>📋 Dados do Estudante</h2>
+            </div>
+            <div class="card-body">
+                <div class="form-grid" style="margin-bottom: 14px;">
+                    <div class="field">
+                        <label>Nome Completo *</label>
+                        <input type="text" id="studentName" placeholder="Ex: João Silva">
+                    </div>
+                    <div class="field">
+                        <label>E-mail / Turma</label>
+                        <input type="text" id="studentEmail" placeholder="email ou turma 3ºA">
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Tema da Redação *</label>
+                    <input type="text" id="essayTheme" placeholder="Ex: Desafios da inclusão digital no Brasil">
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuração de IA -->
+        <div class="card">
+            <div class="card-head">
+                <h2>🤖 Modo de Correção</h2>
+                <span id="apiStatus" class="api-status no">⚠ Sem chave IA</span>
+            </div>
+            <div class="card-body">
+                <div class="api-config">
+                    <div class="api-config-row">
+                        <div style="flex:1; min-width: 220px;">
+                            <strong style="font-size: 0.92rem;">Correção por IA (Claude / Anthropic)</strong>
+                            <p style="font-size: 0.78rem; color: var(--ink3); margin-top: 4px; line-height: 1.5;">
+                                Quando o professor ativa a IA, a correção segue a rubrica oficial do ENEM com mais precisão.
+                                Sem IA ativa, o app usa a análise automática embutida.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info" style="margin-bottom: 0;">
+                    💡 <strong>3 modos de entrada:</strong> 📷 envie foto da redação manuscrita (OCR automático) · 📝 digite na folha digital ENEM · 📋 cole texto pronto.
+                </div>
+            </div>
+        </div>
+
+        <!-- FOLHA DE REDAÇÃO -->
+        <div class="card">
+            <div class="card-head">
+                <h2>📄 Folha de Redação – Estilo ENEM</h2>
+            </div>
+            <div class="card-body" style="padding: 0;">
+
+                <!-- Seletor de Modo de Entrada -->
+                <div class="mode-tabs">
+                    <button class="mode-tab active" data-mode="digital" onclick="setInputMode('digital')">
+                        <span class="mode-icon">📝</span>
+                        Digitar
+                    </button>
+                    <button class="mode-tab" data-mode="photo" onclick="setInputMode('photo')">
+                        <span class="mode-icon">📷</span>
+                        Foto
+                    </button>
+                    <button class="mode-tab" data-mode="paste" onclick="setInputMode('paste')">
+                        <span class="mode-icon">📋</span>
+                        Colar
+                    </button>
+                </div>
+
+                <!-- Modo Digital (folha ENEM) -->
+                <div id="modeDigital" class="mode-panel">
+                    <div class="sheet-wrap">
+                        <div class="sheet-top">
+                            <span class="sheet-top-title">✍ Texto Definitivo</span>
+                            <div class="sheet-counters">
+                                <div class="counter" id="cntLines"><b id="valLines">0</b>/30 linhas</div>
+                                <div class="counter" id="cntWords"><b id="valWords">0</b> palavras</div>
+                                <div class="counter" id="cntChars"><b id="valChars">0</b> chars</div>
+                            </div>
+                        </div>
+
+                        <div class="draft-zone">
+                            <button class="draft-toggle" onclick="toggleDraft(this)">
+                                <span class="draft-arrow">▶</span>
+                                Área de Rascunho (clique para expandir)
+                            </button>
+                            <div class="draft-body">
+                                <textarea class="draft-textarea" placeholder="Use este espaço para rascunhar suas ideias. NÃO será avaliado." rows="6"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Desktop: 30 linhas individuais -->
+                        <div class="lines-head">
+                            <span>#</span>
+                            <span>Texto (Enter para próxima linha)</span>
+                        </div>
+                        <div id="linesContainer"></div>
+
+                        <!-- Mobile: textarea único com numeração lateral -->
+                        <div class="sheet-mobile">
+                            <div class="sheet-mobile-numbers" id="mobileNumbers"></div>
+                            <textarea class="sheet-mobile-textarea" id="sheetMobileText"
+                                      placeholder="Comece a digitar sua redação aqui. Cada quebra de linha = uma linha numerada da folha ENEM. Limite: 30 linhas."
+                                      rows="30"></textarea>
+                        </div>
+
+                        <div class="sheet-footer">
+                            <div class="progress-head">
+                                <span>Progresso da Redação</span>
+                                <span id="progressLabel">0 de 30 linhas</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" id="progressFill" style="width:0%"></div>
+                            </div>
+                            <div id="validationMsg" class="validation-msg warn">
+                                ⚠ Mínimo recomendado: 7 linhas. Máximo: 30 linhas.
+                            </div>
+                        </div>
+
+                        <div class="sheet-actions">
+                            <button class="btn btn-ink" onclick="startEvaluation()">
+                                <span class="btn-icon-lg">🤖</span> Avaliar Redação
+                            </button>
+                            <button class="btn btn-ghost" onclick="clearSheet()">🗑 Limpar</button>
+                            <button class="btn btn-ghost btn-sm" onclick="exportDraft()" title="Salvar texto em .txt">💾 Exportar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modo Foto / OCR -->
+                <div id="modePhoto" class="mode-panel" style="display:none;">
+                    <div class="mode-content">
+                        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                            <input type="file" id="fileInput" accept="image/*" capture="environment" style="display:none" onchange="handleFileUpload(event)">
+                            <div class="upload-icon">📸</div>
+                            <div class="upload-title">Toque para enviar a foto da redação</div>
+                            <div class="upload-sub">Ou arraste e solte aqui · Formatos: JPG, PNG, WEBP</div>
+                            <div class="upload-actions">
+                                <button class="btn btn-ink btn-sm" onclick="event.stopPropagation();document.getElementById('cameraInput').click()">📷 Tirar Foto</button>
+                                <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();document.getElementById('fileInput').click()">📁 Escolher Arquivo</button>
+                            </div>
+                            <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFileUpload(event)">
+                        </div>
+
+                        <div id="uploadPreview" class="upload-preview" style="display:none;">
+                            <button class="upload-preview-remove" onclick="clearPhoto()" title="Remover">✕</button>
+                            <img id="previewImg" src="" alt="Preview da redação">
+                        </div>
+
+                        <div id="ocrProgress" class="ocr-progress">
+                            <strong id="ocrMsg">Iniciando reconhecimento...</strong>
+                            <div class="ocr-progress-bar">
+                                <div class="ocr-progress-fill" id="ocrFill"></div>
+                            </div>
+                        </div>
+
+                        <div id="ocrResult" style="display:none; margin-top:14px;">
+                            <div class="alert alert-ok" style="margin-bottom: 10px;">
+                                ✅ Texto extraído com sucesso. Revise abaixo antes de avaliar.
+                            </div>
+                            <div class="field">
+                                <label>Texto Extraído (edite se houver erros de leitura)</label>
+                                <textarea id="ocrText" rows="12" style="width:100%; padding:14px; border:1.5px solid var(--line-color); border-radius:var(--radius); font-family:var(--font-m); font-size:0.88rem; line-height:1.7; background:var(--paper);"></textarea>
+                            </div>
+                            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+                                <button class="btn btn-ink" onclick="useOcrText()">✅ Usar Este Texto e Avaliar</button>
+                                <button class="btn btn-ghost" onclick="copyOcrToDigital()">📝 Enviar para Folha Digital</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modo Colar Texto -->
+                <div id="modePaste" class="mode-panel" style="display:none;">
+                    <div class="mode-content">
+                        <div class="alert alert-info">
+                            📋 Cole o texto completo da redação. Será automaticamente distribuído nas linhas.
+                        </div>
+                        <div class="field">
+                            <label>Texto Completo da Redação</label>
+                            <textarea id="pasteText" rows="14" style="width:100%; padding:14px; border:1.5px solid var(--line-color); border-radius:var(--radius); font-family:var(--font-m); font-size:0.88rem; line-height:1.8; background:var(--paper); resize:vertical;" placeholder="Cole aqui o texto da redação..."></textarea>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+                            <button class="btn btn-ink" onclick="usePastedText()">✅ Usar Este Texto e Avaliar</button>
+                            <button class="btn btn-ghost" onclick="distributeToLines()">📝 Distribuir nas Linhas</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-box" id="loadingBox">
+            <div class="spinner"></div>
+            <div class="loading-msg" id="loadingMsg">Analisando sua redação…</div>
+            <div class="loading-sub" id="loadingSub">Verificando as 5 competências do ENEM</div>
+        </div>
+
+        <!-- RESULTADOS -->
+        <div id="resultsZone" style="display:none;">
+
+            <!-- Hero da nota -->
+            <div class="score-hero" id="scoreHero">
+                <div class="score-lbl">Nota Final</div>
+                <div class="score-num" id="scoreNum">0</div>
+                <div class="score-of">de 1000 pontos</div>
+                <div class="score-level" id="scoreLevel"></div>
+            </div>
+
+            <!-- Comentário geral -->
+            <div class="feedback-summary" id="feedbackSummary"></div>
+
+            <!-- Texto anotado -->
+            <div class="card">
+                <div class="card-head">
+                    <h2>📝 Texto Anotado</h2>
+                </div>
+                <div class="card-body">
+                    <div class="legend">
+                        <span class="legend-item"><span class="legend-swatch error"></span>Erro grave</span>
+                        <span class="legend-item"><span class="legend-swatch warn"></span>Atenção</span>
+                        <span class="legend-item"><span class="legend-swatch good"></span>Ponto forte</span>
+                        <span style="color: var(--ink3); font-size: 0.78rem; margin-left: auto;">💡 Toque/passe o mouse sobre cada marca</span>
+                    </div>
+                    <div class="annotated-text" id="annotatedText"></div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="charts-grid">
+                <div class="chart-wrap">
+                    <div class="chart-inner"><canvas id="barChart"></canvas></div>
+                </div>
+                <div class="chart-wrap">
+                    <div class="chart-inner"><canvas id="radarChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Competências detalhadas -->
+            <div class="comp-grid" id="compGrid"></div>
+
+            <!-- Ações finais -->
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                <button class="btn btn-green" onclick="saveResult()">💾 Salvar no Banco</button>
+                <button class="btn btn-blue" onclick="window.print()">🖨 Imprimir</button>
+                <button class="btn btn-ghost" onclick="sendToPlagCheck()">🔍 Verificar Plágio/IA</button>
+                <button class="btn btn-ghost" onclick="resetAll()">🔄 Nova Redação</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════
+         PAINEL 2 – RANKING
+    ═══════════════════════════ -->
+    <div id="panelRanking" class="panel">
+        <div id="weekBadgeArea"></div>
+        <div class="filter-row" id="filterRow"></div>
+        <div class="stats-row" id="statsRow"></div>
+        <div class="rank-list" id="rankList"></div>
+    </div>
+
+    <!-- ═══════════════════════════
+         PAINEL 3 – GERENCIAR
+    ═══════════════════════════ -->
+    <div id="panelManage" class="panel">
+        <div id="loginCard" class="card">
+            <div class="card-head"><h2>🔒 Área Administrativa</h2></div>
+            <div class="card-body" style="max-width:480px; margin:0 auto;">
+                <div class="field" style="margin-bottom:14px;">
+                    <label>Usuário</label>
+                    <input type="text" id="adminUser" placeholder="Usuário" autocomplete="username" autocorrect="off" spellcheck="false">
+                </div>
+                <div class="field" style="margin-bottom:18px;">
+                    <label>Senha</label>
+                    <div style="position:relative;">
+                        <input type="password" id="adminPass" placeholder="Senha do administrador" autocomplete="current-password" onkeydown="if(event.key==='Enter')adminLogin()">
+                        <button type="button" onclick="togglePassVis()" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1rem; color:var(--ink3);">👁</button>
+                    </div>
+                </div>
+                <button class="btn btn-ink btn-full" onclick="adminLogin()">🔓 Entrar</button>
+                <div id="loginMsg" style="margin-top:12px;"></div>
+
+            </div>
+        </div>
+
+        <div id="adminCard" style="display:none;">
+            <div class="card">
+                <div class="card-head" style="justify-content:space-between;">
+                    <h2>⚙️ Painel Administrativo</h2>
+                    <button class="btn btn-red btn-sm" onclick="adminLogout()">Sair</button>
+                </div>
+                <div class="card-body">
+                    <div class="field" style="margin-bottom:12px;">
+                        <label>Tema da Semana</label>
+                        <input type="text" id="weekInput" placeholder="Ex: Os desafios da inclusão digital no Brasil">
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="btn btn-green" onclick="saveWeekTheme()">✅ Salvar Tema</button>
+                        <button class="btn btn-ghost" onclick="refreshAdmin()">🔄 Atualizar</button>
+                        <button class="btn btn-ghost" onclick="exportAllData()">📥 Exportar Tudo (JSON)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Config Chave de IA -->
+        <div class="card" style="margin-top:18px;">
+            <div class="card-head"><h2>🤖 Correção por IA (chave Claude)</h2></div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    Para correção mais precisa, configure uma chave da API Anthropic. Obtenha em <strong>console.anthropic.com</strong>. A chave fica salva só neste navegador: a correção por IA funciona nos aparelhos onde você cadastrar a chave.
+                </div>
+                <div class="field">
+                    <label>Chave API (sk-ant-...)</label>
+                    <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." autocomplete="off">
+                    <div class="field-help">A chave fica salva apenas no seu navegador (localStorage). Nunca é enviada a outro lugar.</div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                    <button class="btn btn-green" onclick="saveApiKey()">✅ Salvar Chave</button>
+                    <button class="btn btn-ghost" onclick="testApiKey()">🧪 Testar Chave</button>
+                    <button class="btn btn-red btn-sm" onclick="clearApiKey()">🗑 Remover</button>
+                </div>
+                <div id="apiKeyStatus" style="margin-top:12px;"></div>
+            </div>
+        </div>
+
+            <div class="card" style="margin-top:18px;">
+                <div class="card-head"><h2>🗄️ Banco de dados</h2></div>
+                <div class="card-body"><div id="currentStatus"></div></div>
+            </div>
+            <div class="card" style="margin-top:18px;">
+                <div class="card-head"><h2>📚 Redações Cadastradas</h2></div>
+                <div class="card-body">
+                    <div id="adminList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════
+         PAINEL 4 – PLÁGIO
+    ═══════════════════════════ -->
+    <div id="panelPlagiarism" class="panel">
+        <div class="card">
+            <div class="card-head"><h2>🔍 Detector de Plágio e Uso de IA</h2></div>
+            <div class="card-body">
+                <div class="alert alert-info" style="margin-bottom:16px;">
+                    ℹ Análise em 4 camadas: padrões de IA · similaridade interna · busca Google · análise por IA (se configurada).
+                </div>
+                <div class="form-grid" style="margin-bottom:14px;">
+                    <div class="field">
+                        <label>Nome (opcional)</label>
+                        <input type="text" id="plagStudentName" placeholder="Para histórico">
+                    </div>
+                    <div class="field">
+                        <label>Tema (opcional)</label>
+                        <input type="text" id="plagTheme" placeholder="Tema da redação">
+                    </div>
+                </div>
+                <div class="field" style="margin-bottom:14px;">
+                    <label>Texto para Análise *</label>
+                    <textarea id="plagText" rows="10" style="width:100%; padding:14px; border:1.5px solid var(--line-color); border-radius:var(--radius); font-family:var(--font-m); font-size:0.86rem; line-height:1.7; background:var(--paper); resize:vertical;" placeholder="Cole aqui o texto..."></textarea>
+                </div>
+                <button class="btn btn-ink btn-full" onclick="runPlagiarismCheck()" id="plagBtn">🔍 Analisar Texto</button>
+            </div>
+        </div>
+
+        <div id="plagLoading" style="display:none; text-align:center; padding:50px 20px;">
+            <div class="spinner" style="margin:0 auto 14px;"></div>
+            <strong style="font-family:var(--font-d); font-size:1.05rem;">Analisando texto…</strong>
+            <p id="plagLoadingMsg" style="font-size:0.82rem; color:var(--ink3); margin-top:6px;">Processando…</p>
+        </div>
+
+        <div id="plagResults" style="display:none;"></div>
+    </div>
+
+    <!-- ═══════════════════════════
+         PAINEL 5 – CONFIGURAÇÃO
+    ═══════════════════════════ -->
+</div><!-- /page -->
+
+<!-- ══ MODAL DETALHES ══ -->
+<div id="detailModal" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>📄 Detalhes da Redação</h3>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <h2 id="modalTitle" style="font-family:var(--font-d); font-size:1.4rem; margin-bottom:1rem; color:var(--ink1);"></h2>
+        <div class="modal-body" id="modalBody"></div>
+    </div>
+</div>
+
+<!-- ══ MODAL CHAVE API ══ -->
+<div id="apiKeyModal" class="modal-overlay" onclick="closeApiKeyModal(event)">
+    <div class="modal-box" style="max-width:520px;">
+        <div class="modal-head">
+            <h3>🔑 Configurar Chave Claude API</h3>
+            <button class="modal-close" onclick="closeApiKeyModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="alert alert-info">
+                Obtenha sua chave em <strong>console.anthropic.com/settings/keys</strong>
+            </div>
+            <div class="field">
+                <label>Chave API</label>
+                <input type="password" id="apiKeyModalInput" placeholder="sk-ant-api03-..." style="font-family: var(--font-m); font-size: 0.85rem;">
+            </div>
+            <div style="display:flex; gap:10px; margin-top:14px;">
+                <button class="btn btn-ink" onclick="saveApiKeyFromModal()">✅ Salvar</button>
+                <button class="btn btn-ghost" onclick="closeApiKeyModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ TOAST HOST ══ -->
+<div id="toastHost"></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   ESTADO GLOBAL
+═══════════════════════════════════════════════ */
+let evaluations = [];
+let currentResult = null;
+let isAdmin = false;
+let weekTheme = '';
+let currentInputMode = 'digital';
+let ocrExtractedText = '';
+let lastSavedId = null; // evitar comparar com a própria redação no plágio
+
+const TOTAL_LINES = 30;
+const MIN_LINES = 7;
+// Acesso do administrador: a senha não fica escrita no código, só a sua impressão (SHA-256).
+const ADMIN_HASH = '82193bac2e99dfc82ee885bf89c38ed1e10a3665ac1ea9f5deb4bae3aa2ec125';
+function sha256Hex(str){
+    const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const b=new TextEncoder().encode(str), l=b.length, n=((l+9+63)>>6)<<6, m=new Uint8Array(n);
+    m.set(b); m[l]=0x80; const dv=new DataView(m.buffer); dv.setUint32(n-4,l*8); dv.setUint32(n-8,Math.floor(l/0x20000000));
+    let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]; const w=new Array(64);
+    const r=(x,y)=>(x>>>y)|(x<<(32-y));
+    for(let o=0;o<n;o+=64){
+        for(let t=0;t<16;t++) w[t]=dv.getUint32(o+t*4);
+        for(let t=16;t<64;t++){ const s0=r(w[t-15],7)^r(w[t-15],18)^(w[t-15]>>>3), s1=r(w[t-2],17)^r(w[t-2],19)^(w[t-2]>>>10); w[t]=(w[t-16]+s0+w[t-7]+s1)|0; }
+        let [a,b2,c,d,e,f,g,h]=H;
+        for(let t=0;t<64;t++){ const S1=r(e,6)^r(e,11)^r(e,25), ch=(e&f)^(~e&g), t1=(h+S1+ch+K[t]+w[t])|0, S0=r(a,2)^r(a,13)^r(a,22), mj=(a&b2)^(a&c)^(b2&c), t2=(S0+mj)|0; h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b2; b2=a; a=(t1+t2)|0; }
+        H=[(H[0]+a)|0,(H[1]+b2)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+    }
+    return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+const API_KEY_STORAGE = 'enemiaProApiKey';
+
+/* ═══════════════════════════════════════════════
+   TOAST NOTIFICATIONS (substitui alerts)
+═══════════════════════════════════════════════ */
+function toast(msg, type = '', duration = 4000) {
+    const host = document.getElementById('toastHost');
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = msg;
+    host.appendChild(el);
+    setTimeout(() => el.remove(), duration);
+}
+function toastOk(msg) { toast('✅ ' + msg, 'ok'); }
+function toastErr(msg) { toast('❌ ' + msg, 'err'); }
+function toastWarn(msg) { toast('⚠ ' + msg, 'warn'); }
+
+/* ═══════════════════════════════════════════════
+   STORAGE (Firebase + localStorage)
+═══════════════════════════════════════════════ */
+async function dbSave(evaluation) {
+    if (window._useFirebase) {
+        try {
+            const ref = await window._fb.addDoc(window._fb.collection(window._db, 'evaluations'), {
+                ...evaluation,
+                timestamp: window._fb.serverTimestamp()
+            });
+            evaluation.id = ref.id;
+            return true;
+        } catch(e) {
+            console.error(e);
+            return false;
+        }
+    } else {
+        evaluations.push(evaluation);
+        lsSave();
+        return true;
+    }
+}
+async function dbLoad() {
+    if (window._useFirebase) {
+        try {
+            const snap = await window._fb.getDocs(window._fb.collection(window._db, 'evaluations'));
+            evaluations = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        } catch(e) { console.error(e); }
+    } else {
+        const s = localStorage.getItem('enemiaProEvals');
+        if (s) try { evaluations = JSON.parse(s); } catch(e) { evaluations = []; }
+        const t = localStorage.getItem('enemiaProTheme');
+        if (t) weekTheme = t;
+    }
+    return evaluations;
+}
+async function dbDelete(id) {
+    if (window._useFirebase) {
+        try {
+            await window._fb.deleteDoc(window._fb.doc(window._db, 'evaluations', id));
+            return true;
+        } catch(e) { return false; }
+    } else {
+        evaluations = evaluations.filter(e => e.id !== id);
+        lsSave();
+        return true;
+    }
+}
+async function dbSaveTheme(t) {
+    weekTheme = t;
+    if (window._useFirebase) {
+        try { await window._fb.setDoc(window._fb.doc(window._db, 'config', 'weekTheme'), { theme: t }); }
+        catch(e) {}
+    } else { lsSave(); }
+}
+async function dbLoadTheme() {
+    if (window._useFirebase) {
+        try {
+            const snap = await window._fb.getDoc(window._fb.doc(window._db, 'config', 'weekTheme'));
+            if (snap.exists()) weekTheme = snap.data().theme || '';
+        } catch(e) {}
+    } else {
+        const t = localStorage.getItem('enemiaProTheme');
+        if (t) weekTheme = t;
+    }
+    return weekTheme;
+}
+function lsSave() {
+    localStorage.setItem('enemiaProEvals', JSON.stringify(evaluations));
+    localStorage.setItem('enemiaProTheme', weekTheme);
+}
+
+/* ═══════════════════════════════════════════════
+   API KEY MANAGEMENT
+═══════════════════════════════════════════════ */
+function getApiKey() {
+    return localStorage.getItem(API_KEY_STORAGE) || '';
+}
+function hasApiKey() {
+    const k = getApiKey();
+    return k && k.startsWith('sk-ant-');
+}
+function saveApiKey() {
+    const k = document.getElementById('apiKeyInput').value.trim();
+    if (!k) { toastErr('Cole a chave API antes de salvar.'); return; }
+    if (!k.startsWith('sk-ant-')) { toastErr('Formato inválido. Chaves Anthropic começam com "sk-ant-".'); return; }
+    localStorage.setItem(API_KEY_STORAGE, k);
+    document.getElementById('apiKeyInput').value = '';
+    updateApiStatus();
+    toastOk('Chave API salva localmente!');
+    document.getElementById('apiKeyStatus').innerHTML = '<div class="alert alert-ok">✅ Chave configurada e pronta para uso.</div>';
+}
+function saveApiKeyFromModal() {
+    const k = document.getElementById('apiKeyModalInput').value.trim();
+    if (!k) { toastErr('Cole a chave API.'); return; }
+    if (!k.startsWith('sk-ant-')) { toastErr('Formato inválido (deve começar com sk-ant-).'); return; }
+    localStorage.setItem(API_KEY_STORAGE, k);
+    document.getElementById('apiKeyModalInput').value = '';
+    closeApiKeyModal();
+    updateApiStatus();
+    toastOk('Chave API configurada!');
+}
+function clearApiKey() {
+    if (!confirm('Remover a chave API salva?')) return;
+    localStorage.removeItem(API_KEY_STORAGE);
+    updateApiStatus();
+    document.getElementById('apiKeyStatus').innerHTML = '<div class="alert alert-warn">⚠ Chave removida. Análise por IA desabilitada.</div>';
+    toastOk('Chave removida.');
+}
+async function testApiKey() {
+    if (!hasApiKey()) { toastErr('Salve uma chave primeiro.'); return; }
+    document.getElementById('apiKeyStatus').innerHTML = '<div class="alert alert-info">🧪 Testando conexão com a Claude API...</div>';
+    try {
+        const res = await callClaudeAPI('Responda apenas: OK', 50);
+        if (res && res.toLowerCase().includes('ok')) {
+            document.getElementById('apiKeyStatus').innerHTML = '<div class="alert alert-ok">✅ Chave válida! API respondeu corretamente.</div>';
+            toastOk('Chave funcionando!');
+        } else {
+            document.getElementById('apiKeyStatus').innerHTML = '<div class="alert alert-warn">⚠ A API respondeu, mas de forma inesperada: ' + (res || 'vazio') + '</div>';
+        }
+    } catch(e) {
+        document.getElementById('apiKeyStatus').innerHTML = '<div class="alert alert-err">❌ Erro: ' + e.message + '</div>';
+        toastErr('Falha no teste: ' + e.message);
+    }
+}
+function updateApiStatus() {
+    const el = document.getElementById('apiStatus');
+    if (!el) return;
+    if (hasApiKey()) {
+        el.className = 'api-status ok';
+        el.innerHTML = '✅ IA configurada';
+    } else {
+        el.className = 'api-status no';
+        el.innerHTML = '⚠ Sem chave IA';
+    }
+}
+function openApiKeyModal() {
+    document.getElementById('apiKeyModal').classList.add('open');
+    setTimeout(() => document.getElementById('apiKeyModalInput').focus(), 100);
+}
+function closeApiKeyModal(e) {
+    if (!e || e.target === document.getElementById('apiKeyModal')) {
+        document.getElementById('apiKeyModal').classList.remove('open');
+    }
+}
+
+/* Chamada à Claude API (com chave do usuário) */
+async function callClaudeAPI(prompt, maxTokens = 2000, imageBase64 = null) {
+    const key = getApiKey();
+    if (!key) throw new Error('Chave API não configurada');
+
+    const messages = [];
+    if (imageBase64) {
+        messages.push({
+            role: 'user',
+            content: [
+                { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: imageBase64 } },
+                { type: 'text', text: prompt }
+            ]
+        });
+    } else {
+        messages.push({ role: 'user', content: prompt });
+    }
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': key,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+            model: 'claude-sonnet-4-5-20250929',
+            max_tokens: maxTokens,
+            messages: messages
+        })
+    });
+
+    if (!res.ok) {
+        let err = 'HTTP ' + res.status;
+        try {
+            const j = await res.json();
+            if (j.error && j.error.message) err += ': ' + j.error.message;
+        } catch(_) {}
+        throw new Error(err);
+    }
+    const data = await res.json();
+    return data.content && data.content[0] ? data.content[0].text : '';
+}
+
+/* ═══════════════════════════════════════════════
+   INICIALIZAÇÃO
+═══════════════════════════════════════════════ */
+let _initialized = false;
+function init() {
+    if (_initialized) return;
+    _initialized = true;
+    buildLines();
+    setupMobileSheetSync();
+    updateApiStatus();
+    updateDbPill();
+    renderSetupStatus();
+    setupDragDrop();
+    detectMobileMode();
+    window.addEventListener('resize', detectMobileMode);
+}
+document.addEventListener('appReady', async () => {
+    init();
+    await dbLoad();
+    await dbLoadTheme();
+    updateDbPill();
+    renderSetupStatus();
+});
+setTimeout(() => {
+    if (!_initialized) {
+        init();
+        dbLoad().then(() => { dbLoadTheme(); updateDbPill(); });
+    }
+}, 800);
+
+function detectMobileMode() {
+    // Sincroniza folha mobile com folha desktop quando muda tamanho
+    if (window.innerWidth <= 760 && currentInputMode === 'digital') {
+        // Garantir que mobile mostra
+        const desktopText = getSheetTextDesktop();
+        if (desktopText && !document.getElementById('sheetMobileText').value) {
+            document.getElementById('sheetMobileText').value = desktopText;
+        }
+    }
+}
+
+function updateDbPill() {
+    const pill = document.getElementById('dbPill');
+    if (window._useFirebase) {
+        pill.className = 'db-pill ok';
+        pill.textContent = '✅ Firebase';
+    } else {
+        pill.className = 'db-pill loc';
+        pill.textContent = '⚠ Local';
+    }
+}
+function renderSetupStatus() {
+    const el = document.getElementById('currentStatus');
+    if (!el) return;
+    if (window._useFirebase) {
+        el.innerHTML = '<div class="alert alert-ok">✅ Firebase conectado e funcionando!</div>';
+    } else {
+        el.innerHTML = '<div class="alert alert-warn">⚠ Usando armazenamento local. Dados ficam só neste navegador.</div>';
+    }
+}
+
+/* ═══════════════════════════════════════════════
+   FOLHA – CONSTRUÇÃO E SINCRONIZAÇÃO
+═══════════════════════════════════════════════ */
+function buildLines() {
+    const container = document.getElementById('linesContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    for (let i = 1; i <= TOTAL_LINES; i++) {
+        const row = document.createElement('div');
+        row.className = 'line-row';
+        row.id = 'row' + i;
+
+        const num = document.createElement('div');
+        num.className = 'line-num';
+        num.id = 'num' + i;
+        num.textContent = i;
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'line-inp';
+        inp.id = 'line' + i;
+        inp.autocomplete = 'off';
+        inp.spellcheck = true;
+        inp.setAttribute('maxlength', '160');
+        if (i === 1) inp.placeholder = 'Inicie sua redação aqui…';
+
+        inp.addEventListener('input', () => { syncDesktopToMobile(); updateCounters(); });
+        inp.addEventListener('keydown', e => handleLineKey(e, i));
+
+        row.appendChild(num);
+        row.appendChild(inp);
+        container.appendChild(row);
+    }
+    updateCounters();
+}
+
+function setupMobileSheetSync() {
+    const ta = document.getElementById('sheetMobileText');
+    if (!ta) return;
+    ta.addEventListener('input', () => {
+        renderMobileNumbers();
+        syncMobileToDesktop();
+        updateCounters();
+    });
+    renderMobileNumbers();
+}
+
+function renderMobileNumbers() {
+    const numEl = document.getElementById('mobileNumbers');
+    const ta = document.getElementById('sheetMobileText');
+    if (!numEl || !ta) return;
+    const lines = ta.value.split('\n');
+    let html = '';
+    const max = Math.max(lines.length, TOTAL_LINES);
+    for (let i = 1; i <= max; i++) {
+        const cls = i > TOTAL_LINES ? 'over' : '';
+        html += '<span class="' + cls + '">' + i + '</span>';
+    }
+    numEl.innerHTML = html;
+}
+
+function syncDesktopToMobile() {
+    const ta = document.getElementById('sheetMobileText');
+    if (!ta) return;
+    const text = getSheetTextDesktop();
+    // só sincroniza se a textarea estiver vazia ou o texto for diferente; evita conflitos durante digitação
+    if (document.activeElement && document.activeElement.classList.contains('line-inp')) {
+        ta.value = text;
+        renderMobileNumbers();
+    }
+}
+function syncMobileToDesktop() {
+    const lines = (document.getElementById('sheetMobileText').value || '').split('\n');
+    for (let i = 1; i <= TOTAL_LINES; i++) {
+        const inp = document.getElementById('line' + i);
+        if (inp) inp.value = lines[i - 1] || '';
+    }
+}
+
+function handleLineKey(e, lineNum) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        if (lineNum < TOTAL_LINES) {
+            const next = document.getElementById('line' + (lineNum + 1));
+            if (next) next.focus();
+        }
+    } else if (e.key === 'Backspace') {
+        const inp = document.getElementById('line' + lineNum);
+        if (inp.value === '' && lineNum > 1) {
+            e.preventDefault();
+            const prev = document.getElementById('line' + (lineNum - 1));
+            const pos = prev.value.length;
+            prev.focus();
+            prev.setSelectionRange(pos, pos);
+        }
+    } else if (e.key === 'ArrowDown' && lineNum < TOTAL_LINES) {
+        e.preventDefault();
+        const next = document.getElementById('line' + (lineNum + 1));
+        if (next) next.focus();
+    } else if (e.key === 'ArrowUp' && lineNum > 1) {
+        e.preventDefault();
+        const prev = document.getElementById('line' + (lineNum - 1));
+        if (prev) prev.focus();
+    }
+}
+
+function updateCounters() {
+    let filledLines = 0, wordCount = 0, charCount = 0, mobileLines = 0;
+
+    // Conta texto (mobile ou desktop, qual estiver com conteúdo mais recente)
+    const isMobile = window.innerWidth <= 760;
+    let lines = [];
+    if (isMobile) {
+        lines = (document.getElementById('sheetMobileText')?.value || '').split('\n');
+    } else {
+        for (let i = 1; i <= TOTAL_LINES; i++) {
+            lines.push(document.getElementById('line' + i)?.value || '');
+        }
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+        const v = (lines[i] || '').trim();
+        if (i < TOTAL_LINES) {
+            const numEl = document.getElementById('num' + (i + 1));
+            if (v) {
+                filledLines++;
+                wordCount += v.split(/\s+/).filter(w => w).length;
+                charCount += v.length;
+                if (numEl) { numEl.classList.add('filled'); numEl.classList.remove('over'); }
+            } else if (numEl) {
+                numEl.classList.remove('filled', 'over');
+            }
+        } else if (v) {
+            mobileLines++;
+        }
+    }
+
+    document.getElementById('valLines').textContent = filledLines;
+    document.getElementById('valWords').textContent = wordCount;
+    document.getElementById('valChars').textContent = charCount;
+
+    const lc = document.getElementById('cntLines');
+    lc.className = 'counter';
+    if (filledLines >= MIN_LINES && filledLines <= TOTAL_LINES && mobileLines === 0) lc.classList.add('ok');
+    else if (mobileLines > 0 || filledLines > TOTAL_LINES) lc.classList.add('danger');
+    else if (filledLines > 0) lc.classList.add('warn');
+
+    const pct = Math.min((filledLines / TOTAL_LINES) * 100, 100);
+    const fill = document.getElementById('progressFill');
+    fill.style.width = pct + '%';
+    fill.className = 'progress-fill';
+    if (pct > 90) fill.classList.add('danger');
+    else if (pct > 70) fill.classList.add('warn');
+
+    document.getElementById('progressLabel').textContent = filledLines + ' de ' + TOTAL_LINES + ' linhas';
+
+    const vm = document.getElementById('validationMsg');
+    vm.className = 'validation-msg';
+    if (mobileLines > 0) {
+        vm.classList.add('danger');
+        vm.innerHTML = '🚫 Você ultrapassou as 30 linhas! Há ' + mobileLines + ' linha(s) extras que serão ignoradas.';
+    } else if (filledLines === 0) {
+        vm.classList.add('warn');
+        vm.innerHTML = '⚠ Mínimo recomendado: 7 linhas. Máximo: 30 linhas.';
+    } else if (filledLines < MIN_LINES) {
+        vm.classList.add('warn');
+        vm.innerHTML = '⚠ Você usou ' + filledLines + ' linha(s). Recomendado: pelo menos ' + MIN_LINES + '.';
+    } else {
+        vm.classList.add('ok');
+        vm.innerHTML = '✅ ' + filledLines + ' linhas · ' + wordCount + ' palavras — pronto para avaliar.';
+    }
+}
+
+function getSheetTextDesktop() {
+    const arr = [];
+    for (let i = 1; i <= TOTAL_LINES; i++) {
+        const v = (document.getElementById('line' + i)?.value || '');
+        if (v.trim()) arr.push(v.trim());
+    }
+    return arr.join('\n');
+}
+function getSheetTextMobile() {
+    const v = (document.getElementById('sheetMobileText')?.value || '');
+    return v.split('\n').slice(0, TOTAL_LINES).filter(l => l.trim()).join('\n');
+}
+function getSheetText() {
+    return window.innerWidth <= 760 ? getSheetTextMobile() : getSheetTextDesktop();
+}
+
+function clearSheet() {
+    if (!confirm('Limpar todo o texto da folha?')) return;
+    for (let i = 1; i <= TOTAL_LINES; i++) {
+        const inp = document.getElementById('line' + i);
+        if (inp) inp.value = '';
+    }
+    const ta = document.getElementById('sheetMobileText');
+    if (ta) ta.value = '';
+    renderMobileNumbers();
+    updateCounters();
+    toastOk('Folha limpa.');
+}
+
+function exportDraft() {
+    const text = getSheetText();
+    if (!text) { toastErr('A folha está vazia.'); return; }
+    const name = (document.getElementById('studentName').value.trim() || 'redacao').replace(/[^a-z0-9]/gi, '_');
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name + '_redacao.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+    toastOk('Arquivo exportado.');
+}
+
+function toggleDraft(btn) {
+    const arrow = btn.querySelector('.draft-arrow');
+    const body = btn.nextElementSibling;
+    body.classList.toggle('open');
+    arrow.style.transform = body.classList.contains('open') ? 'rotate(90deg)' : '';
+}
+
+/* ═══════════════════════════════════════════════
+   MODOS DE ENTRADA (Digital / Foto / Colar)
+═══════════════════════════════════════════════ */
+function setInputMode(mode) {
+    currentInputMode = mode;
+    document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    document.getElementById('modeDigital').style.display = mode === 'digital' ? 'block' : 'none';
+    document.getElementById('modePhoto').style.display = mode === 'photo' ? 'block' : 'none';
+    document.getElementById('modePaste').style.display = mode === 'paste' ? 'block' : 'none';
+}
+
+/* ═══════════════════════════════════════════════
+   UPLOAD DE FOTO + OCR
+═══════════════════════════════════════════════ */
+function setupDragDrop() {
+    const zone = document.getElementById('uploadZone');
+    if (!zone) return;
+    ['dragenter', 'dragover'].forEach(ev => {
+        zone.addEventListener(ev, e => {
+            e.preventDefault(); e.stopPropagation();
+            zone.classList.add('drag');
+        });
+    });
+    ['dragleave', 'drop'].forEach(ev => {
+        zone.addEventListener(ev, e => {
+            e.preventDefault(); e.stopPropagation();
+            zone.classList.remove('drag');
+        });
+    });
+    zone.addEventListener('drop', e => {
+        const files = e.dataTransfer.files;
+        if (files && files[0]) processImageFile(files[0]);
+    });
+}
+
+function handleFileUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (file) processImageFile(file);
+    e.target.value = '';
+}
+
+async function processImageFile(file) {
+    if (!file.type.startsWith('image/')) {
+        toastErr('Envie um arquivo de imagem.');
+        return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+        toastErr('Imagem muito grande (máx 10 MB).');
+        return;
+    }
+
+    // Mostrar preview
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const dataUrl = e.target.result;
+        document.getElementById('previewImg').src = dataUrl;
+        document.getElementById('uploadPreview').style.display = 'block';
+        document.getElementById('ocrResult').style.display = 'none';
+
+        // Iniciar OCR
+        await runOCR(dataUrl, file);
+    };
+    reader.readAsDataURL(file);
+}
+
+async function runOCR(dataUrl, file) {
+    const progressEl = document.getElementById('ocrProgress');
+    const msgEl = document.getElementById('ocrMsg');
+    const fillEl = document.getElementById('ocrFill');
+    progressEl.classList.add('show');
+    msgEl.textContent = 'Iniciando reconhecimento...';
+    fillEl.style.width = '5%';
+
+    let extractedText = '';
+
+    // Se tem chave Claude, usa Claude Vision (muito melhor que Tesseract para texto manuscrito)
+    if (hasApiKey()) {
+        try {
+            msgEl.textContent = '🤖 Lendo com Claude Vision (mais preciso)...';
+            fillEl.style.width = '40%';
+
+            // Converter dataUrl para base64 puro
+            const base64 = dataUrl.split(',')[1];
+            const prompt = 'Esta é uma foto de uma redação manuscrita ou impressa em formato ENEM. ' +
+                'Extraia EXATAMENTE o texto escrito, preservando quebras de linha e parágrafos. ' +
+                'NÃO corrija erros, NÃO adicione comentários, NÃO use formatação markdown. ' +
+                'Retorne APENAS o texto bruto da redação, linha por linha. ' +
+                'Se não conseguir ler partes, indique com [...].';
+
+            extractedText = await callClaudeAPI(prompt, 3000, base64);
+            fillEl.style.width = '100%';
+            msgEl.textContent = '✅ Texto extraído via Claude Vision';
+        } catch(e) {
+            console.warn('Claude Vision falhou, tentando Tesseract:', e);
+            msgEl.textContent = '⚠ Claude indisponível. Usando OCR local (Tesseract)...';
+            extractedText = await runTesseractOCR(file, msgEl, fillEl);
+        }
+    } else {
+        // Tesseract local (gratuito, mais lento)
+        extractedText = await runTesseractOCR(file, msgEl, fillEl);
+    }
+
+    setTimeout(() => {
+        progressEl.classList.remove('show');
+        if (extractedText) {
+            document.getElementById('ocrText').value = extractedText.trim();
+            document.getElementById('ocrResult').style.display = 'block';
+            ocrExtractedText = extractedText.trim();
+            toastOk('Texto extraído. Revise antes de avaliar.');
+        } else {
+            toastErr('Não foi possível extrair texto. Tente outra imagem.');
+        }
+    }, 300);
+}
+
+async function runTesseractOCR(file, msgEl, fillEl) {
+    if (typeof Tesseract === 'undefined') {
+        toastErr('Tesseract.js não carregou. Verifique sua conexão.');
+        return '';
+    }
+    try {
+        msgEl.textContent = '📥 Carregando modelo de português...';
+        const { data } = await Tesseract.recognize(file, 'por', {
+            logger: m => {
+                if (m.status === 'loading tesseract core') msgEl.textContent = '📦 Carregando núcleo...';
+                else if (m.status === 'initializing tesseract') msgEl.textContent = '⚙ Inicializando...';
+                else if (m.status === 'loading language traineddata') msgEl.textContent = '📥 Carregando português...';
+                else if (m.status === 'initializing api') msgEl.textContent = '🔧 Preparando OCR...';
+                else if (m.status === 'recognizing text') {
+                    msgEl.textContent = '📖 Lendo texto... ' + Math.round(m.progress * 100) + '%';
+                    fillEl.style.width = (m.progress * 100) + '%';
+                }
+            }
+        });
+        return data.text || '';
+    } catch(e) {
+        console.error('Tesseract error:', e);
+        toastErr('Erro no OCR: ' + e.message);
+        return '';
+    }
+}
+
+function clearPhoto() {
+    document.getElementById('uploadPreview').style.display = 'none';
+    document.getElementById('ocrResult').style.display = 'none';
+    document.getElementById('ocrProgress').classList.remove('show');
+    document.getElementById('previewImg').src = '';
+    document.getElementById('ocrText').value = '';
+    ocrExtractedText = '';
+}
+
+function useOcrText() {
+    const text = document.getElementById('ocrText').value.trim();
+    if (!text) { toastErr('Texto vazio.'); return; }
+    distributeTextToSheet(text);
+    setInputMode('digital');
+    toastOk('Texto inserido na folha. Pronto para avaliar.');
+    setTimeout(() => startEvaluation(), 300);
+}
+
+function copyOcrToDigital() {
+    const text = document.getElementById('ocrText').value.trim();
+    if (!text) { toastErr('Texto vazio.'); return; }
+    distributeTextToSheet(text);
+    setInputMode('digital');
+    toastOk('Texto copiado para a folha.');
+}
+
+/* ═══════════════════════════════════════════════
+   COLAR TEXTO
+═══════════════════════════════════════════════ */
+function usePastedText() {
+    const text = document.getElementById('pasteText').value.trim();
+    if (!text) { toastErr('Cole um texto primeiro.'); return; }
+    distributeTextToSheet(text);
+    setInputMode('digital');
+    setTimeout(() => startEvaluation(), 300);
+}
+function distributeToLines() {
+    const text = document.getElementById('pasteText').value.trim();
+    if (!text) { toastErr('Cole um texto primeiro.'); return; }
+    distributeTextToSheet(text);
+    setInputMode('digital');
+    toastOk('Texto distribuído nas linhas da folha.');
+}
+
+function distributeTextToSheet(rawText) {
+    // Distribui o texto preservando quebras de parágrafo, com largura ~80 chars
+    // Ao invés de blob único, separa parágrafos e distribui linha a linha
+    const paragraphs = rawText.split(/\n\s*\n+/).map(p => p.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim()).filter(p => p);
+    const lines = [];
+
+    for (let p = 0; p < paragraphs.length; p++) {
+        const para = paragraphs[p];
+        const words = para.split(/\s+/);
+        let cur = '';
+        // Indenta primeira linha do parágrafo
+        if (p > 0 && lines[lines.length - 1] !== '') lines.push(''); // linha em branco entre parágrafos
+        const indent = '   '; // 3 espaços de indentação
+        cur = indent;
+        for (const w of words) {
+            if ((cur + ' ' + w).trim().length <= 90) {
+                cur = cur ? cur + ' ' + w : w;
+            } else {
+                lines.push(cur);
+                cur = w;
+            }
+        }
+        if (cur.trim()) lines.push(cur);
+    }
+
+    // Limpa
+    for (let i = 1; i <= TOTAL_LINES; i++) {
+        const inp = document.getElementById('line' + i);
+        if (inp) inp.value = '';
+    }
+
+    // Distribui (truncando a 30)
+    for (let i = 0; i < Math.min(lines.length, TOTAL_LINES); i++) {
+        const inp = document.getElementById('line' + (i + 1));
+        if (inp) inp.value = lines[i];
+    }
+
+    // Sincroniza textarea mobile
+    const ta = document.getElementById('sheetMobileText');
+    if (ta) {
+        ta.value = lines.slice(0, TOTAL_LINES).join('\n');
+        renderMobileNumbers();
+    }
+
+    updateCounters();
+}
+
+/* ═══════════════════════════════════════════════
+   AVALIAÇÃO PRINCIPAL
+═══════════════════════════════════════════════ */
+async function startEvaluation() {
+    const name  = document.getElementById('studentName').value.trim();
+    const email = document.getElementById('studentEmail').value.trim();
+    const theme = document.getElementById('essayTheme').value.trim();
+    const text  = getSheetText();
+
+    if (!name)  { toastErr('Preencha o nome do estudante.'); return; }
+    if (!theme) { toastErr('Preencha o tema da redação.'); return; }
+    if (!text || text.length < 30) { toastErr('A folha está vazia ou muito curta.'); return; }
+
+    const lineCount = text.split('\n').length;
+    if (lineCount < MIN_LINES) {
+        if (!confirm('A redação tem apenas ' + lineCount + ' linha(s). Mínimo recomendado: ' + MIN_LINES + '. Avaliar mesmo assim?')) return;
+    }
+
+    document.getElementById('resultsZone').style.display = 'none';
+    document.getElementById('loadingBox').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    let result;
+    if (hasApiKey()) {
+        document.getElementById('loadingMsg').textContent = 'Analisando com Claude AI…';
+        document.getElementById('loadingSub').textContent = 'Aplicando rubrica oficial das 5 competências ENEM';
+        try {
+            result = await evaluateWithAI(text, theme);
+        } catch(e) {
+            console.error('AI eval falhou:', e);
+            toastWarn('IA falhou. Usando análise local: ' + e.message);
+            document.getElementById('loadingMsg').textContent = 'Análise local…';
+            await new Promise(r => setTimeout(r, 800));
+            result = analyzeEssayLocal(text, theme);
+        }
+    } else {
+        document.getElementById('loadingMsg').textContent = 'Análise heurística local…';
+        document.getElementById('loadingSub').textContent = 'Para mais precisão, configure a Claude API';
+        await new Promise(r => setTimeout(r, 1500));
+        result = analyzeEssayLocal(text, theme);
+    }
+
+    currentResult = {
+        id: Date.now().toString(),
+        studentName: name,
+        studentEmail: email,
+        theme: theme,
+        text: text,
+        date: new Date().toLocaleDateString('pt-BR'),
+        timestamp: Date.now(),
+        ...result
+    };
+
+    document.getElementById('loadingBox').classList.remove('show');
+    renderResults(currentResult);
+    document.getElementById('resultsZone').style.display = 'block';
+    document.getElementById('resultsZone').scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ─── AVALIAÇÃO POR IA (Claude) com rubrica oficial ─── */
+async function evaluateWithAI(text, theme) {
+    const prompt = `Você é um avaliador especialista em redações modelo ENEM, seguindo a rubrica oficial brasileira.
+
+# RUBRICA OFICIAL (Grade Específica do ENEM):
+
+**COMPETÊNCIA I — Domínio da modalidade escrita formal da Língua Portuguesa**
+- 0: Estrutura sintática inexistente.
+- 40: Estrutura sintática deficitária com muitos desvios.
+- 80: Estrutura sintática deficitária OU muitos desvios.
+- 120: Estrutura sintática regular E alguns desvios.
+- 160: Estrutura sintática boa E poucos desvios.
+- 200: Estrutura sintática excelente (no máx. 1 falha) e no máx. 2 desvios.
+
+**COMPETÊNCIA II — Compreender o tema e aplicar conhecimentos das várias áreas dentro da estrutura dissertativo-argumentativa**
+- 0: Fuga ao tema OU não atende à estrutura dissertativo-argumentativa.
+- 40: Tangência ao tema OU aglomerado de palavras OU traços de outros tipos textuais.
+- 80: Abordagem completa do tema, 3 partes do texto (2 embrionárias) OU conclusão por frase incompleta. (Cópia dos textos motivadores não passa daqui).
+- 120: Abordagem completa, 3 partes (1 pode ser embrionária), repertório baseado nos motivadores OU repertório legitimado mas não pertinente.
+- 160: Abordagem completa, 3 partes (nenhuma embrionária), repertório legitimado E pertinente, MAS uso improdutivo.
+- 200: Abordagem completa, 3 partes consolidadas, repertório legitimado E pertinente, COM uso produtivo.
+
+**COMPETÊNCIA III — Selecionar, relacionar, organizar e interpretar informações em defesa de um ponto de vista**
+- 0: Tangente ao tema e sem direção.
+- 40: Tangente ao tema com direção OU abordagem completa sem direção.
+- 80: Projeto de texto com muitas falhas E sem desenvolvimento (ou apenas 1 informação). Contradição grave não passa daqui.
+- 120: Projeto com algumas falhas E desenvolvimento de algumas informações.
+- 160: Projeto com poucas falhas E desenvolvimento da maior parte das informações.
+- 200: Projeto estratégico E desenvolvimento das informações em todo o texto.
+
+**COMPETÊNCIA IV — Conhecimento dos mecanismos linguísticos para a construção da argumentação (coesão)**
+- 0: Palavras e períodos justapostos, ausência de articulação.
+- 40: Presença rara de elementos coesivos OU excessivas repetições/inadequações.
+- 80: Presença pontual de coesivos OU muitas repetições/inadequações. (Monobloco não passa daqui).
+- 120: Presença regular de coesivos E algumas repetições/inadequações.
+- 160: Presença constante de coesivos E poucas repetições/inadequações. Operador argumentativo entre parágrafos pelo menos 1x.
+- 200: Presença expressiva, raras/ausentes repetições, sem inadequação. Operador argumentativo entre parágrafos pelo menos 2x.
+
+**COMPETÊNCIA V — Proposta de Intervenção (respeitando direitos humanos)**
+Elementos: AÇÃO + AGENTE + MODO/MEIO + EFEITO + DETALHAMENTO
+- 0: Ausência OU cópia integral OU desrespeito aos direitos humanos OU não relacionada.
+- 40: Tangenciamento OU 1 elemento válido.
+- 80: 2 elementos válidos.
+- 120: 3 elementos válidos.
+- 160: 4 elementos válidos.
+- 200: 5 elementos válidos.
+
+# TEMA DA REDAÇÃO: "${theme}"
+
+# REDAÇÃO DO ALUNO:
+"""
+${text}
+"""
+
+# SUA TAREFA:
+Avalie esta redação SEGUINDO RIGOROSAMENTE a rubrica acima. Seja JUSTO, EVIDENCIADO e PEDAGÓGICO. Retorne APENAS um objeto JSON puro (sem markdown, sem \`\`\`), exatamente neste formato:
+
+{
+  "geral": "comentário geral de 2-3 frases sobre o desempenho global do aluno, com tom construtivo",
+  "nivel_global": "Insuficiente|Regular|Bom|Muito Bom|Excelente",
+  "competencias": [
+    {
+      "numero": 1,
+      "titulo": "Domínio da norma culta",
+      "nivel": 0|40|80|120|160|200,
+      "justificativa": "1-2 frases explicando o nível atribuído com base em evidências do texto",
+      "pontos_fortes": ["item 1", "item 2"],
+      "pontos_fracos": ["item 1", "item 2"],
+      "como_melhorar": ["dica concreta 1", "dica concreta 2"]
+    },
+    { ...idem para competência 2... },
+    { ...idem para competência 3... },
+    { ...idem para competência 4... },
+    { ...idem para competência 5... }
+  ],
+  "anotacoes": [
+    {"trecho": "trecho EXATO copiado do texto", "tipo": "error|warn|good", "comentario": "explicação curta do problema ou elogio"}
+  ],
+  "ortografia": {
+    "erros": ["erro 1: trecho — correção sugerida", "erro 2: ..."],
+    "sugestoes": ["sugestão geral 1", "sugestão geral 2"]
+  }
+}
+
+REGRAS:
+- "anotacoes" deve listar 5 a 12 trechos relevantes (erros gramaticais, problemas de coesão, ou pontos fortes).
+- "trecho" DEVE ser exato (copiado literalmente do texto, com mesma capitalização e pontuação).
+- Use "tipo": "error" para erros graves (gramática, sintaxe, fuga ao tema), "warn" para atenção (informalidade, repetição, conectivo fraco), "good" para acertos (bom argumento, repertório forte, conectivo eficaz).
+- Tom pedagógico, em português brasileiro, sem ironia.
+- NÃO inclua texto fora do JSON.`;
+
+    const raw = await callClaudeAPI(prompt, 4000);
+    let parsed;
+    try {
+        const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+        parsed = JSON.parse(cleaned);
+    } catch(e) {
+        throw new Error('Resposta da IA em formato inválido');
+    }
+
+    // Normalizar para estrutura interna
+    const competencesByNum = {};
+    (parsed.competencias || []).forEach(c => { competencesByNum[c.numero] = c; });
+
+    const competences = [];
+    const titles = {
+        1: 'Domínio da norma culta da língua escrita',
+        2: 'Compreensão do tema (estrutura dissertativo-argumentativa)',
+        3: 'Seleção e organização de informações em defesa de ponto de vista',
+        4: 'Mecanismos linguísticos para coesão',
+        5: 'Proposta de intervenção respeitando direitos humanos'
+    };
+    for (let i = 1; i <= 5; i++) {
+        const c = competencesByNum[i] || {};
+        competences.push({
+            number: i,
+            title: titles[i],
+            score: typeof c.nivel === 'number' ? c.nivel : 80,
+            level: c.nivel || 80,
+            justification: c.justificativa || '',
+            strengths: c.pontos_fortes || [],
+            weaknesses: c.pontos_fracos || [],
+            improvements: c.como_melhorar || []
+        });
+    }
+
+    const totalScore = competences.reduce((s, c) => s + c.score, 0);
+
+    return {
+        totalScore,
+        competences,
+        annotations: parsed.anotacoes || [],
+        orthography: {
+            errors: parsed.ortografia?.erros || [],
+            suggestions: parsed.ortografia?.sugestoes || []
+        },
+        feedbackGeneral: parsed.geral || 'Análise completa.',
+        globalLevel: parsed.nivel_global || '',
+        usedAI: true
+    };
+}
+
+/* ─── ANÁLISE LOCAL (heurística, fallback) ─── */
+function analyzeEssayLocal(text, theme) {
+    const lines = text.split('\n').filter(l => l.trim());
+    const words = text.split(/\s+/).filter(w => w);
+    const sentences = text.split(/[.!?]+/).filter(s => s.trim());
+
+    const orthography = analyzeOrthography(text, words);
+    const competences = evaluateCompetencesLocal(text, words, sentences, lines.length, theme, orthography.errors.length);
+    const annotations = generateLocalAnnotations(text, orthography);
+    const totalScore = competences.reduce((s, c) => s + c.score, 0);
+
+    let feedbackGeneral = '';
+    if (totalScore >= 800) feedbackGeneral = 'Excelente desempenho! O texto demonstra domínio das competências do ENEM, com estrutura sólida, vocabulário variado e proposta consistente.';
+    else if (totalScore >= 600) feedbackGeneral = 'Bom desempenho geral. Há pontos fortes claros, mas alguns ajustes podem elevar significativamente a nota — atenção especial à coesão e à proposta de intervenção.';
+    else if (totalScore >= 400) feedbackGeneral = 'Desempenho regular. O texto cumpre o tema, mas precisa de mais desenvolvimento argumentativo, conectivos variados e uma proposta de intervenção completa.';
+    else feedbackGeneral = 'O texto precisa de ajustes estruturais importantes. Reveja a estrutura dissertativo-argumentativa (introdução, desenvolvimento e conclusão) e amplie a abordagem do tema.';
+
+    let globalLevel = 'Insuficiente';
+    if (totalScore >= 900) globalLevel = 'Excelente';
+    else if (totalScore >= 750) globalLevel = 'Muito Bom';
+    else if (totalScore >= 550) globalLevel = 'Bom';
+    else if (totalScore >= 350) globalLevel = 'Regular';
+
+    return {
+        totalScore,
+        competences,
+        annotations,
+        orthography,
+        feedbackGeneral,
+        globalLevel,
+        usedAI: false
+    };
+}
+
+function analyzeOrthography(text, words) {
+    const errors = [], suggestions = [];
+
+    // Detecções mais sofisticadas
+    const checks = [
+        { re: /\bpra\b/gi, msg: 'Use "para" em vez de "pra" em texto formal.' },
+        { re: /\bvc\b/gi, msg: 'Escreva "você" por extenso.' },
+        { re: /\btb\b/gi, msg: 'Escreva "também" por extenso.' },
+        { re: /\bq\b(?!\w)/gi, msg: 'Escreva "que" ou "o quê" por extenso.' },
+        { re: /\bmto\b/gi, msg: 'Escreva "muito" por extenso.' },
+        { re: /\bhj\b/gi, msg: 'Escreva "hoje" por extenso.' },
+        { re: /\bpq\b/gi, msg: 'Escreva "porque" por extenso.' },
+        { re: /\bblz\b|\bbeleza\b/gi, msg: 'Evite gírias em texto dissertativo-argumentativo.' },
+        { re: /!{2,}/g, msg: 'Evite exclamações repetidas (!!).' },
+        { re: /\?{2,}/g, msg: 'Evite interrogações repetidas (??).' },
+        { re: /\b(eu|nós)\s+(acho|acredito|penso|sinto)\b/gi, msg: 'Evite primeira pessoa em redação dissertativa formal.' },
+        { re: /\bné\b/gi, msg: 'Evite "né". Prefira "não é mesmo?" ou reformule.' },
+        { re: /\btipo\s+assim\b/gi, msg: 'Evite "tipo assim". Use linguagem formal.' },
+        { re: /\ba\s+gente\b/gi, msg: 'Evite "a gente". Use "nós" ou impessoal.' },
+        { re: /(\b\w+\b)\s+\1\b/gi, msg: 'Possível repetição de palavra.' },
+        { re: /\bmas\s+porém\b/gi, msg: 'Pleonasmo: "mas" e "porém" têm o mesmo sentido.' },
+        { re: /\bhá\s+\w+\s+anos?\s+atrás\b/gi, msg: 'Pleonasmo: "há ... atrás" (use só "há ... anos" ou "... anos atrás").' },
+        { re: /\bsubir\s+pra\s+cima\b|\bdescer\s+pra\s+baixo\b/gi, msg: 'Pleonasmo redundante.' },
+        { re: /\b(mim|tu)\s+(faz|fala|vai)\b/gi, msg: 'Possível desvio: "mim" não conjuga verbo. Use "eu".' },
+        { re: /\s\s+/g, msg: 'Espaços duplos consecutivos.' },
+    ];
+    checks.forEach(({ re, msg }) => {
+        const matches = text.match(re);
+        if (matches) errors.push(msg + ' (' + matches.length + 'x)');
+    });
+
+    if (!/[.!?]$/.test(text.trim())) errors.push('A redação deve terminar com ponto final.');
+    if (!/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(text.trim())) errors.push('Inicie a redação com letra maiúscula.');
+
+    const noConn = !/(portanto|entretanto|contudo|ademais|além disso|dessa forma|por conseguinte|no entanto|todavia|outrossim)/i.test(text);
+    if (noConn) suggestions.push('Use conectivos formais variados: portanto, entretanto, além disso, contudo, ademais.');
+
+    if (words.length < 150) suggestions.push('Texto curto (' + words.length + ' palavras). Desenvolva mais os argumentos.');
+    else if (words.length > 450) suggestions.push('Texto longo (' + words.length + ' palavras). Mantenha o foco no tema.');
+
+    suggestions.push('Releia o texto verificando acentuação, concordância e regência verbal.');
+    suggestions.push('Evite repetir as mesmas palavras — busque sinônimos.');
+
+    return { errors, suggestions };
+}
+
+function evaluateCompetencesLocal(text, words, sentences, lineCount, theme, errorCount) {
+    const tl = text.toLowerCase();
+    const titles = {
+        1: 'Domínio da norma culta da língua escrita',
+        2: 'Compreensão do tema (estrutura dissertativo-argumentativa)',
+        3: 'Seleção e organização de informações em defesa de ponto de vista',
+        4: 'Mecanismos linguísticos para coesão',
+        5: 'Proposta de intervenção respeitando direitos humanos'
+    };
+
+    /* C1 – Norma Culta */
+    let c1 = 80;
+    const c1s = [], c1w = [], c1i = [];
+    if (errorCount === 0) { c1 = 160; c1s.push('Nenhum desvio de informalidade detectado.'); }
+    else if (errorCount <= 2) { c1 = 140; c1s.push('Poucos desvios identificados.'); c1w.push(errorCount + ' problema(s) de informalidade.'); }
+    else if (errorCount <= 5) { c1 = 100; c1w.push(errorCount + ' desvios encontrados.'); }
+    else { c1 = 60; c1w.push('Muitos desvios da norma culta (' + errorCount + ').'); }
+
+    const avgLen = sentences.reduce((s, x) => s + x.split(/\s+/).filter(w=>w).length, 0) / (sentences.length || 1);
+    if (avgLen >= 12 && avgLen <= 25) { c1 += 20; c1s.push('Extensão das frases adequada (~' + Math.round(avgLen) + ' palavras).'); }
+    else if (avgLen < 8) { c1w.push('Frases muito curtas (média ' + Math.round(avgLen) + ').'); c1i.push('Conecte ideias em períodos mais elaborados.'); }
+    else if (avgLen > 30) { c1w.push('Frases excessivamente longas (' + Math.round(avgLen) + ' palavras médias).'); c1i.push('Quebre orações longas em períodos mais claros.'); }
+
+    if (words.length < 150) c1 -= 20;
+    c1i.push('Revise acentuação, concordância nominal e verbal.');
+    c1i.push('Use sinônimos para evitar repetições.');
+    c1 = clampLevel(c1);
+
+    /* C2 – Tema */
+    let c2 = 80;
+    const c2s = [], c2w = [], c2i = [];
+    const themeTokens = theme.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+    const hits = themeTokens.filter(w => tl.includes(w)).length;
+    const pct = themeTokens.length ? hits / themeTokens.length : 0;
+    if (pct >= 0.6) { c2 = 160; c2s.push('Tema bem abordado (' + hits + '/' + themeTokens.length + ' palavras-chave detectadas).'); }
+    else if (pct >= 0.3) { c2 = 120; c2s.push('Tema parcialmente abordado.'); c2w.push('Algumas palavras-chave do tema ausentes.'); }
+    else { c2 = 80; c2w.push('Possível tangenciamento do tema.'); c2i.push('Use diretamente palavras do tema na introdução e conclusão.'); }
+
+    // Detectar estrutura dissertativa (introdução + desenvolvimento + conclusão)
+    const hasIntro = lineCount >= 4;
+    const hasDev = lineCount >= 10;
+    const hasConcl = /(portanto|conclui-se|dessa forma|em suma|sendo assim|por fim|destarte)/i.test(text);
+    if (hasIntro && hasDev && hasConcl) { c2 += 20; c2s.push('Estrutura com 3 partes identificada.'); }
+    else if (!hasConcl) { c2w.push('Conclusão não identificada com clareza.'); c2i.push('Inicie o último parágrafo com "Portanto," ou "Dessa forma,".'); }
+
+    // Repertório legitimado: detectar nomes próprios, datas, instituições
+    const repertoireMarkers = /(IBGE|ONU|UNESCO|Constituição|Lei\s+\d|art\.|artigo|Brasil|século|década|estudo|pesquisa|filósofo|sociólogo|autor|escritor|conforme|segundo|de acordo)/gi;
+    const repMatches = (text.match(repertoireMarkers) || []).length;
+    if (repMatches >= 2) { c2 += 20; c2s.push('Repertório sociocultural identificado (' + repMatches + ' referências).'); }
+    else { c2w.push('Pouco ou nenhum repertório legitimado.'); c2i.push('Cite dados, leis, autores, ou eventos históricos para embasar.'); }
+
+    c2i.push('Mantenha foco no tema em todos os parágrafos.');
+    c2 = clampLevel(c2);
+
+    /* C3 – Organização */
+    let c3 = 80;
+    const c3s = [], c3w = [], c3i = [];
+    if (lineCount >= 20) { c3 = 140; c3s.push('Texto com extensão adequada (' + lineCount + ' linhas).'); }
+    else if (lineCount >= 12) { c3 = 120; c3s.push('Extensão razoável.'); }
+    else { c3 = 80; c3w.push('Texto curto (' + lineCount + ' linhas) limita a argumentação.'); }
+
+    if (hasConcl) { c3 += 20; c3s.push('Conclusão sinalizada.'); }
+    else { c3w.push('Conclusão sem marcação clara.'); c3i.push('Use "Portanto,", "Dessa forma," para iniciar a conclusão.'); }
+
+    // Verificar progressão (se cada terço do texto tem ideias diferentes)
+    const tercos = splitIntoThirds(text);
+    if (tercos.length === 3 && uniqueRatio(tercos[0]) !== uniqueRatio(tercos[2])) {
+        c3 += 20; c3s.push('Progressão temática identificada.');
+    } else {
+        c3w.push('Progressão temática pouco clara.');
+        c3i.push('Cada parágrafo deve trazer um argumento novo, não repetir o anterior.');
+    }
+
+    c3i.push('Estrutura ideal: introdução com tese (1 parág.) → desenvolvimento com 2 argumentos (2 parág.) → conclusão com proposta (1 parág.).');
+    c3 = clampLevel(c3);
+
+    /* C4 – Coesão */
+    let c4 = 80;
+    const c4s = [], c4w = [], c4i = [];
+    const connList = ['portanto','entretanto','contudo','ademais','além disso','dessa forma','no entanto','todavia','outrossim','por conseguinte','logo','assim','visto que','uma vez que','dado que','tendo em vista','em virtude de','em razão de','consequentemente','desse modo','sob essa ótica','nesse sentido'];
+    const connFound = connList.filter(c => tl.includes(c));
+    if (connFound.length >= 6) { c4 = 180; c4s.push('Excelente variedade de conectivos (' + connFound.length + ').'); }
+    else if (connFound.length >= 4) { c4 = 160; c4s.push('Boa variedade de conectivos (' + connFound.length + ').'); }
+    else if (connFound.length >= 2) { c4 = 120; c4s.push('Conectivos: ' + connFound.slice(0,4).join(', ') + '.'); c4w.push('Varie mais os conectivos.'); }
+    else { c4 = 80; c4w.push('Pouquíssimos ou nenhum conectivo formal.'); c4i.push('Adicione: portanto, entretanto, além disso, contudo, ademais.'); }
+
+    // Detectar pronomes e referenciação
+    const refTerms = /(este|esta|esse|essa|aquele|aquela|tal|isto|isso)/gi;
+    const refCount = (text.match(refTerms) || []).length;
+    if (refCount >= 3) { c4 += 10; c4s.push('Uso de coesão referencial.'); }
+
+    // Detectar repetições excessivas
+    const repeats = countRepeats(text);
+    if (repeats > 5) { c4 -= 20; c4w.push(repeats + ' palavras significativas repetidas.'); c4i.push('Use sinônimos ou pronomes para evitar repetições.'); }
+
+    c4i.push('Use operadores argumentativos (portanto, entretanto, ademais) entre parágrafos.');
+    c4 = clampLevel(c4);
+
+    /* C5 – Proposta */
+    let c5 = 0;
+    const c5s = [], c5w = [], c5i = [];
+    const agente = /(governo|estado|município|escola|universidade|sociedade|poder p[úu]blico|minist[ée]rio|secretaria|ong|empresa|congresso|presidente|ibama|sus|ans)/i.test(text);
+    const acao   = /(deve|precisa|necess[áa]rio|fundamental|cabe a|compete|urge|imprescind[íi]vel|deve-se|criar|implementar|investir|promover|garantir|fiscalizar)/i.test(text);
+    const meio   = /(por meio de|mediante|atrav[ée]s de|por interm[ée]dio|com o apoio|via|utilizando|com aux[íi]lio|por interm[ée]dio|usando)/i.test(text);
+    const efeito = /(a fim de|para que|com o objetivo|visando|de modo a|para reduzir|para garantir|para promover|com a finalidade)/i.test(text);
+    const detalhe = text.length > 800 || (text.match(/\bcomo|por exemplo|tal como|isto é\b/gi) || []).length >= 1;
+
+    let valid = 0;
+    const elements = [];
+    if (agente) { valid++; elements.push('agente'); }
+    if (acao) { valid++; elements.push('ação'); }
+    if (meio) { valid++; elements.push('meio'); }
+    if (efeito) { valid++; elements.push('efeito/finalidade'); }
+    if (detalhe) { valid++; elements.push('detalhamento'); }
+
+    c5 = valid * 40;
+    if (valid === 5) c5s.push('Proposta completa: agente + ação + meio + efeito + detalhamento. ✨');
+    else if (valid >= 3) c5s.push('Proposta parcial (' + valid + '/5 elementos: ' + elements.join(', ') + ').');
+    else c5w.push('Proposta de intervenção ausente ou incompleta.');
+
+    if (valid < 5) c5w.push('Faltam: ' + ['agente','ação','meio','efeito','detalhamento'].filter((_,i) => !{0:agente,1:acao,2:meio,3:efeito,4:detalhe}[i]).join(', ') + '.');
+
+    c5i.push('Modelo: [Agente] deve [Ação] por meio de [Meio] a fim de [Efeito], detalhando [Como/quando].');
+    c5i.push('Exemplo: "O Ministério da Educação deve criar campanhas educativas, por meio de parcerias com escolas, a fim de conscientizar jovens, com início no próximo ano letivo."');
+    c5 = clampLevel(c5);
+
+    return [
+        { number: 1, title: titles[1], score: c1, level: c1, justification: '', strengths: c1s, weaknesses: c1w, improvements: c1i },
+        { number: 2, title: titles[2], score: c2, level: c2, justification: '', strengths: c2s, weaknesses: c2w, improvements: c2i },
+        { number: 3, title: titles[3], score: c3, level: c3, justification: '', strengths: c3s, weaknesses: c3w, improvements: c3i },
+        { number: 4, title: titles[4], score: c4, level: c4, justification: '', strengths: c4s, weaknesses: c4w, improvements: c4i },
+        { number: 5, title: titles[5], score: c5, level: c5, justification: '', strengths: c5s, weaknesses: c5w, improvements: c5i }
+    ];
+}
+
+function clampLevel(score) {
+    // Arredonda para o nível ENEM mais próximo (0, 40, 80, 120, 160, 200)
+    if (score < 20) return 0;
+    if (score < 60) return 40;
+    if (score < 100) return 80;
+    if (score < 140) return 120;
+    if (score < 180) return 160;
+    return 200;
+}
+
+function splitIntoThirds(text) {
+    const words = text.split(/\s+/);
+    const len = Math.floor(words.length / 3);
+    return [
+        words.slice(0, len).join(' '),
+        words.slice(len, len * 2).join(' '),
+        words.slice(len * 2).join(' ')
+    ];
+}
+function uniqueRatio(text) {
+    const ws = text.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+    const set = new Set(ws);
+    return ws.length ? set.size / ws.length : 0;
+}
+function countRepeats(text) {
+    const freq = {};
+    text.toLowerCase().split(/\s+/).forEach(w => {
+        const cw = w.replace(/[^a-záéíóúâêôãõç]/gi, '');
+        if (cw.length > 5) freq[cw] = (freq[cw] || 0) + 1;
+    });
+    return Object.values(freq).filter(v => v >= 4).length;
+}
+
+function generateLocalAnnotations(text, orth) {
+    const annotations = [];
+    // Detectar gírias e marcar trechos
+    const patterns = [
+        { re: /\bpra\b/gi, type: 'warn', msg: 'Use "para" em texto formal.' },
+        { re: /\bvc\b/gi, type: 'error', msg: 'Use "você" por extenso.' },
+        { re: /\btb\b/gi, type: 'error', msg: 'Use "também" por extenso.' },
+        { re: /\bné\b/gi, type: 'warn', msg: 'Evite "né" em redação formal.' },
+        { re: /\ba gente\b/gi, type: 'warn', msg: 'Prefira "nós" ou impessoal.' },
+        { re: /\b(?:portanto|entretanto|contudo|ademais|além disso|por conseguinte)\b/gi, type: 'good', msg: 'Bom uso de conectivo formal.' },
+        { re: /\b(?:IBGE|ONU|UNESCO|Constituição)\b/gi, type: 'good', msg: 'Bom repertório legitimado.' }
+    ];
+    patterns.forEach(p => {
+        const matches = [...text.matchAll(p.re)];
+        matches.slice(0, 3).forEach(m => {
+            annotations.push({ trecho: m[0], tipo: p.type, comentario: p.msg });
+        });
+    });
+    return annotations;
+}
+
+// ============================================
+// RENDERIZAÇÃO DE RESULTADOS
+// ============================================
+function renderResults(ev) {
+    const resultsZone = document.getElementById('resultsZone');
+    resultsZone.style.display = 'block';
+    resultsZone.classList.remove('hidden');
+
+    // Score hero
+    const scoreNum = document.getElementById('scoreNum');
+    const scoreLevel = document.getElementById('scoreLevel');
+    scoreNum.textContent = ev.totalScore;
+    scoreNum.className = 'score-num';
+    if (ev.totalScore >= 800) scoreNum.classList.add('hi');
+    else if (ev.totalScore >= 500) scoreNum.classList.add('mid');
+    else scoreNum.classList.add('lo');
+    scoreLevel.textContent = ev.globalLevel || classifyLevel(ev.totalScore);
+
+    // Feedback summary
+    document.getElementById('feedbackSummary').textContent = ev.feedbackGeneral || 'Avaliação concluída.';
+
+    // Texto anotado
+    renderAnnotatedText(ev.text || '', ev.annotations || []);
+
+    // Gráficos
+    renderCharts(ev.competences || []);
+
+    // Cards das competências
+    renderCompCards(ev.competences || []);
+
+    // Scroll suave para resultados
+    setTimeout(() => {
+        resultsZone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+}
+
+function classifyLevel(score) {
+    if (score >= 900) return 'Excelente';
+    if (score >= 700) return 'Muito bom';
+    if (score >= 500) return 'Regular';
+    if (score >= 300) return 'Insuficiente';
+    return 'Crítico';
+}
+
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+}
+
+function renderAnnotatedText(text, annotations) {
+    const container = document.getElementById('annotatedText');
+    if (!text) {
+        container.innerHTML = '<em style="color:var(--ink-light)">Sem texto para exibir.</em>';
+        return;
+    }
+
+    // Mapear ranges para evitar sobreposição
+    const safeText = text;
+    const ranges = [];
+    annotations.forEach((a, idx) => {
+        if (!a.trecho || a.trecho.length < 2) return;
+        const lower = safeText.toLowerCase();
+        const target = a.trecho.toLowerCase();
+        let pos = 0;
+        let found = lower.indexOf(target, pos);
+        while (found !== -1 && ranges.filter(r => r.annId === idx).length < 2) {
+            const end = found + a.trecho.length;
+            // Checar se já está coberto por outro range
+            const overlap = ranges.some(r => !(end <= r.start || found >= r.end));
+            if (!overlap) {
+                ranges.push({
+                    start: found,
+                    end: end,
+                    type: a.tipo || 'warn',
+                    comment: a.comentario || '',
+                    annId: idx
+                });
+            }
+            pos = end;
+            found = lower.indexOf(target, pos);
+        }
+    });
+
+    // Ordenar por start
+    ranges.sort((a, b) => a.start - b.start);
+
+    let html = '';
+    let cursor = 0;
+    ranges.forEach(r => {
+        if (r.start < cursor) return;
+        html += escapeHtml(safeText.slice(cursor, r.start));
+        const cls = r.type === 'error' ? 'error' : (r.type === 'good' ? 'good' : 'warn');
+        html += `<span class="annotation ${cls}">${escapeHtml(safeText.slice(r.start, r.end))}<span class="annotation-tooltip">${escapeHtml(r.comment)}</span></span>`;
+        cursor = r.end;
+    });
+    html += escapeHtml(safeText.slice(cursor));
+
+    // Preservar quebras de parágrafo
+    html = html.replace(/\n\n+/g, '</p><p>').replace(/\n/g, '<br>');
+    container.innerHTML = '<p>' + html + '</p>';
+}
+
+function renderCompCards(comps) {
+    const grid = document.getElementById('compGrid');
+    if (!comps || !comps.length) {
+        grid.innerHTML = '<em style="color:var(--ink-light)">Sem dados de competências.</em>';
+        return;
+    }
+    const titles = {
+        1: 'Norma Culta',
+        2: 'Compreensão do Tema',
+        3: 'Argumentação',
+        4: 'Coesão',
+        5: 'Proposta de Intervenção'
+    };
+    grid.innerHTML = comps.map(c => {
+        const pts = c.score || 0;
+        let ptsClass = 'lo';
+        if (pts >= 160) ptsClass = 'hi';
+        else if (pts >= 100) ptsClass = 'mid';
+        const strengths = (c.strengths || []).map(s => `<span class="tag good">✓ ${escapeHtml(s)}</span>`).join('');
+        const weaknesses = (c.weaknesses || []).map(w => `<span class="tag bad">✗ ${escapeHtml(w)}</span>`).join('');
+        const tips = (c.improvements || []).map(t => `<span class="tag tip">→ ${escapeHtml(t)}</span>`).join('');
+        return `
+            <div class="comp-card">
+                <div class="comp-head">
+                    <span class="comp-label">Competência ${c.id}</span>
+                    <span class="comp-pts ${ptsClass}">${pts}</span>
+                </div>
+                <div class="comp-title">${titles[c.id] || ''}</div>
+                <div class="comp-rubric">${escapeHtml(c.justificativa || c.rubric || '')}</div>
+                <div class="tag-list">${strengths}${weaknesses}${tips}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderCharts(comps) {
+    if (!comps || !comps.length) return;
+    window._lastComps = comps;
+    if (!window.Chart) return; // sem internet: segue sem gráficos
+    const css = getComputedStyle(document.documentElement);
+    const v = n => css.getPropertyValue(n).trim();
+    if (window.Chart) { Chart.defaults.color = v('--ink3'); Chart.defaults.borderColor = v('--line-color'); Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif"; }
+    const colors = ['#3B5BFD', '#12A27A', '#F59E0B', '#8B5CF6', '#FF7A45'];
+    const labels = comps.map(c => `C${c.id}`);
+    const scores = comps.map(c => c.score || 0);
+
+    // Bar chart
+    const barCtx = document.getElementById('barChart');
+    if (barCtx) {
+        if (window._barChart) window._barChart.destroy();
+        window._barChart = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Pontos',
+                    data: scores,
+                    backgroundColor: colors,
+                    borderColor: colors,
+                    borderWidth: 0,
+                    borderRadius: 10,
+                    maxBarThickness: 46
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 200,
+                        ticks: { stepSize: 40 }
+                    }
+                }
+            }
+        });
+    }
+
+    // Radar chart
+    const radarCtx = document.getElementById('radarChart');
+    if (radarCtx) {
+        if (window._radarChart) window._radarChart.destroy();
+        window._radarChart = new Chart(radarCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Norma', 'Tema', 'Argumento', 'Coesão', 'Proposta'],
+                datasets: [{
+                    label: 'Desempenho',
+                    data: scores,
+                    backgroundColor: 'rgba(59, 91, 253, 0.18)',
+                    borderColor: v('--brand') || '#3B5BFD',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#FF7A45',
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 200,
+                        ticks: { stepSize: 50, display: false }
+                    }
+                }
+            }
+        });
+    }
+}
+
+// ============================================
+// SALVAR / RESETAR
+// ============================================
+async function saveResult() {
+    if (!currentResult) {
+        toastWarn('Nada para salvar.');
+        return;
+    }
+    if (!currentResult.id) currentResult.id = Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    try {
+        await dbSave(currentResult);
+        lastSavedId = currentResult.id;
+        toastOk('Avaliação salva no ranking!');
+    } catch (e) {
+        console.error(e);
+        toastErr('Erro ao salvar: ' + e.message);
+    }
+}
+
+function resetAll() {
+    if (!confirm('Limpar tudo e começar nova avaliação?')) return;
+    document.getElementById('studentName').value = '';
+    document.getElementById('studentEmail').value = '';
+    document.getElementById('essayTheme').value = '';
+    clearSheet();
+    clearPhoto();
+    document.getElementById('pasteText').value = '';
+    document.getElementById('resultsZone').style.display = 'none';
+    currentResult = null;
+    ocrExtractedText = '';
+    setInputMode('digital');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toastOk('Pronto para nova avaliação.');
+}
+
+// ============================================
+// RANKING
+// ============================================
+async function loadEvaluations() {
+    try {
+        evaluations = await dbLoad();
+    } catch (e) {
+        console.error(e);
+        evaluations = [];
+    }
+}
+
+async function renderRanking(filterTheme = null) {
+    await loadEvaluations();
+    weekTheme = await dbLoadTheme();
+
+    // Badge tema da semana
+    const badgeArea = document.getElementById('weekBadgeArea');
+    if (weekTheme) {
+        badgeArea.innerHTML = '<div class="week-badge">📅 Tema da semana: ' + escapeHtml(weekTheme) + '</div>';
+    } else {
+        badgeArea.innerHTML = '';
+    }
+
+    // Chips de filtro por tema
+    const themes = [...new Set(evaluations.map(e => e.theme).filter(Boolean))];
+    const chipsBox = document.getElementById('filterRow');
+    let chipsHtml = `<span class="filter-chip ${!filterTheme ? 'active' : ''}" onclick="renderRanking(null)">Todos</span>`;
+    themes.forEach((t, idx) => {
+        chipsHtml += `<span class="filter-chip ${filterTheme === t ? 'active' : ''}" data-theme-idx="${idx}" onclick="_filterByThemeIdx(${idx})">${escapeHtml(t.length > 40 ? t.slice(0, 40) + '…' : t)}</span>`;
+    });
+    chipsBox.innerHTML = chipsHtml;
+    window._currentThemeList = themes;
+
+    // Filtrar
+    let list = filterTheme ? evaluations.filter(e => e.theme === filterTheme) : evaluations;
+    list = list.slice().sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+
+    // Stats
+    const stats = document.getElementById('statsRow');
+    if (list.length) {
+        const scores = list.map(e => e.totalScore || 0);
+        const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+        const max = Math.max(...scores);
+        const min = Math.min(...scores);
+        stats.innerHTML = `
+            <div class="stat-pill"><strong>${list.length}</strong> redações</div>
+            <div class="stat-pill"><strong>${avg}</strong> média</div>
+            <div class="stat-pill"><strong>${max}</strong> máxima</div>
+            <div class="stat-pill"><strong>${min}</strong> mínima</div>
+        `;
+    } else {
+        stats.innerHTML = '<div class="stat-pill">Nenhuma redação ainda</div>';
+    }
+
+    // Lista
+    const container = document.getElementById('rankList');
+    if (!list.length) {
+        container.innerHTML = '<p style="text-align:center;color:var(--ink-light);padding:40px">Nenhuma redação encontrada. Avalie uma redação para começar!</p>';
+        return;
+    }
+
+    container.innerHTML = list.slice(0, 30).map((ev, idx) => {
+        const pos = idx + 1;
+        let posClass = 'pos';
+        if (pos === 1) posClass += ' p1';
+        else if (pos === 2) posClass += ' p2';
+        else if (pos === 3) posClass += ' p3';
+
+        let scoreClass = 'lo';
+        if (ev.totalScore >= 800) scoreClass = 'hi';
+        else if (ev.totalScore >= 500) scoreClass = 'mid';
+
+        const date = ev.timestamp ? new Date(ev.timestamp).toLocaleDateString('pt-BR') : '';
+        const themeShort = ev.theme ? (ev.theme.length > 60 ? ev.theme.slice(0, 60) + '…' : ev.theme) : 'Sem tema';
+
+        return `
+            <div class="rank-item" onclick="openModal('${ev.id}')">
+                <div class="${posClass}">${pos}</div>
+                <div class="rank-info">
+                    <div class="rank-name">${escapeHtml(ev.studentName || 'Anônimo')}</div>
+                    <div class="rank-meta">
+                        ${ev.studentClass ? '<span>🎓 ' + escapeHtml(ev.studentClass) + '</span>' : ''}
+                        ${date ? '<span>📅 ' + date + '</span>' : ''}
+                        <span>📝 ${escapeHtml(themeShort)}</span>
+                    </div>
+                </div>
+                <div class="rank-score ${scoreClass}">${ev.totalScore || 0}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function _filterByThemeIdx(idx) {
+    const themes = window._currentThemeList || [];
+    if (themes[idx]) renderRanking(themes[idx]);
+}
+
+// ============================================
+// MODAL DE DETALHES
+// ============================================
+function openModal(id) {
+    const ev = evaluations.find(e => e.id === id);
+    if (!ev) {
+        toastErr('Avaliação não encontrada.');
+        return;
+    }
+    document.getElementById('modalTitle').textContent = ev.studentName || 'Detalhes';
+
+    let html = `
+        <div style="margin-bottom:20px;padding:16px;background:var(--paper-2);border-radius:var(--rad)">
+            <div style="font-size:42px;font-weight:900;color:var(--red)">${ev.totalScore || 0}</div>
+            <div style="color:var(--ink-light);font-size:13px;margin-top:4px">${ev.globalLevel || classifyLevel(ev.totalScore || 0)}</div>
+        </div>
+        <p style="margin-bottom:14px"><strong>Turma:</strong> ${escapeHtml(ev.studentClass || '—')}</p>
+        <p style="margin-bottom:14px"><strong>Tema:</strong> ${escapeHtml(ev.theme || '—')}</p>
+        <p style="margin-bottom:14px"><strong>Data:</strong> ${ev.timestamp ? new Date(ev.timestamp).toLocaleString('pt-BR') : '—'}</p>
+        <p style="margin-bottom:14px"><strong>Linhas:</strong> ${ev.lineCount || '—'} · <strong>Palavras:</strong> ${ev.wordCount || '—'}</p>
+        <hr style="margin:18px 0;border:0;border-top:1px solid var(--border)">
+        <h3 style="font-family:var(--font-serif);margin-bottom:10px;font-size:18px">Feedback geral</h3>
+        <p style="margin-bottom:18px;line-height:1.65">${escapeHtml(ev.feedbackGeneral || 'Sem feedback geral.')}</p>
+        <h3 style="font-family:var(--font-serif);margin-bottom:10px;font-size:18px">Competências</h3>
+    `;
+    (ev.competences || []).forEach(c => {
+        let cls = 'lo';
+        if (c.score >= 160) cls = 'hi';
+        else if (c.score >= 100) cls = 'mid';
+        html += `
+            <div style="border:1px solid var(--border);border-radius:var(--rad);padding:14px;margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <strong>Competência ${c.id}</strong>
+                    <span class="comp-pts ${cls}" style="font-size:15px">${c.score || 0}</span>
+                </div>
+                <div style="font-size:13px;color:var(--ink-light);line-height:1.6">${escapeHtml(c.justificativa || c.rubric || '')}</div>
+            </div>
+        `;
+    });
+
+    if (ev.text) {
+        html += `
+            <hr style="margin:18px 0;border:0;border-top:1px solid var(--border)">
+            <h3 style="font-family:var(--font-serif);margin-bottom:10px;font-size:18px">Texto da redação</h3>
+            <div style="background:var(--paper-2);padding:14px;border-radius:var(--rad);font-size:14px;line-height:1.7;white-space:pre-wrap;max-height:300px;overflow-y:auto">${escapeHtml(ev.text)}</div>
+        `;
+    }
+
+    document.getElementById('modalBody').innerHTML = html;
+    document.getElementById('detailModal').classList.add('open');
+}
+
+function closeModal(e) {
+    if (!e || e.target === document.getElementById('detailModal') || e.target.classList.contains('modal-close')) {
+        document.getElementById('detailModal').classList.remove('open');
+    }
+}
+
+// ============================================
+// ADMINISTRAÇÃO
+// ============================================
+function togglePassVis() {
+    const inp = document.getElementById('adminPass');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+async function adminLogin() {
+    const u = document.getElementById('adminUser').value.trim();
+    const p = document.getElementById('adminPass').value;
+    if (sha256Hex(u + ':' + p) === ADMIN_HASH) {
+        isAdmin = true;
+        document.getElementById('loginCard').style.display = 'none';
+        document.getElementById('adminCard').style.display = 'block';
+        document.getElementById('adminPass').value = '';
+        await refreshAdmin();
+        toastOk('Login efetuado.');
+    } else {
+        toastErr('Usuário ou senha incorretos.');
+    }
+}
+
+function adminLogout() {
+    isAdmin = false;
+    document.getElementById('loginCard').style.display = 'block';
+    document.getElementById('adminCard').style.display = 'none';
+    toast('Sessão encerrada.');
+}
+
+async function saveWeekTheme() {
+    const t = document.getElementById('weekInput').value.trim();
+    if (!t) { toastWarn('Informe um tema.'); return; }
+    try {
+        await dbSaveTheme(t);
+        weekTheme = t;
+        toastOk('Tema da semana atualizado.');
+    } catch (e) {
+        toastErr('Erro: ' + e.message);
+    }
+}
+
+async function refreshAdmin() {
+    await loadEvaluations();
+    weekTheme = await dbLoadTheme();
+    if (weekTheme) document.getElementById('weekInput').value = weekTheme;
+    renderAdminList();
+}
+
+function renderAdminList() {
+    const list = document.getElementById('adminList');
+    if (!evaluations.length) {
+        list.innerHTML = '<p style="text-align:center;color:var(--ink-light);padding:30px">Nenhuma redação registrada.</p>';
+        return;
+    }
+    const sorted = evaluations.slice().sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    list.innerHTML = sorted.map(ev => {
+        const date = ev.timestamp ? new Date(ev.timestamp).toLocaleDateString('pt-BR') : '';
+        let scoreClass = 'lo';
+        if (ev.totalScore >= 800) scoreClass = 'hi';
+        else if (ev.totalScore >= 500) scoreClass = 'mid';
+        return `
+            <div class="admin-item">
+                <div style="flex:1;min-width:0">
+                    <div style="font-weight:700;margin-bottom:4px">${escapeHtml(ev.studentName || 'Anônimo')}</div>
+                    <div style="font-size:12px;color:var(--ink-light)">
+                        ${escapeHtml(ev.studentClass || '—')} · ${date} · <span class="comp-pts ${scoreClass}" style="font-size:11px;padding:2px 8px">${ev.totalScore || 0}</span>
+                    </div>
+                </div>
+                <div class="admin-actions">
+                    <button class="btn btn-ghost" onclick="openModal('${ev.id}')">Ver</button>
+                    <button class="btn btn-danger" onclick="deleteEval('${ev.id}')">Excluir</button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function deleteEval(id) {
+    if (!confirm('Tem certeza que deseja excluir esta avaliação?')) return;
+    try {
+        await dbDelete(id);
+        await refreshAdmin();
+        toastOk('Avaliação excluída.');
+    } catch (e) {
+        toastErr('Erro: ' + e.message);
+    }
+}
+
+function exportAllData() {
+    if (!evaluations.length) { toastWarn('Nada para exportar.'); return; }
+    const data = {
+        exported_at: new Date().toISOString(),
+        week_theme: weekTheme,
+        total: evaluations.length,
+        evaluations: evaluations
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `enemia_export_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toastOk('Dados exportados.');
+}
+
+// ============================================
+// TROCA DE ABAS
+// ============================================
+function switchTab(tabId) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    const btn = document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+    if (tabId === 'setup') tabId = 'manage'; // configurações agora ficam no painel do administrador
+    // panéis são panelEvaluate, panelRanking, panelManage, panelPlagiarism
+    const panelId = 'panel' + tabId.charAt(0).toUpperCase() + tabId.slice(1);
+    const panel = document.getElementById(panelId);
+    if (btn) btn.classList.add('active');
+    if (panel) panel.classList.add('active');
+
+    if (tabId === 'ranking') renderRanking();
+    if (tabId === 'manage' && isAdmin) refreshAdmin();
+    if (tabId === 'plagiarism') {
+        // nada por enquanto
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================
+// ANTI-PLÁGIO
+// ============================================
+function calcTypeTokenRatio(text) {
+    const tokens = text.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+    if (!tokens.length) return 0;
+    const types = new Set(tokens);
+    return types.size / tokens.length;
+}
+
+function calcBurstiness(text) {
+    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 5);
+    if (sentences.length < 3) return 0;
+    const lengths = sentences.map(s => s.split(/\s+/).length);
+    const mean = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+    const variance = lengths.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / lengths.length;
+    return Math.sqrt(variance) / mean;
+}
+
+function calcPassiveVoice(text) {
+    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 5);
+    if (!sentences.length) return 0;
+    const passivePatterns = /\b(foi|foram|é|são|está|estão|seja|sejam|sido)\s+\w+(ado|ada|ados|adas|ido|ida|idos|idas)\b/gi;
+    let count = 0;
+    sentences.forEach(s => { if (passivePatterns.test(s)) count++; });
+    return count / sentences.length;
+}
+
+function calcTransitionDensity(text) {
+    const transitions = /\b(portanto|entretanto|contudo|ademais|outrossim|destarte|decerto|por conseguinte|nesse sentido|dessa forma|desse modo|além disso|por outro lado|em suma|em síntese|sobretudo)\b/gi;
+    const matches = text.match(transitions) || [];
+    const words = text.split(/\s+/).length;
+    return words ? matches.length / words : 0;
+}
+
+function calcRepetitionScore(text) {
+    const phrases = [];
+    const words = text.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+    for (let i = 0; i < words.length - 2; i++) {
+        phrases.push(words.slice(i, i + 3).join(' '));
+    }
+    const freq = {};
+    phrases.forEach(p => freq[p] = (freq[p] || 0) + 1);
+    const repeats = Object.values(freq).filter(v => v >= 2).length;
+    return phrases.length ? repeats / phrases.length : 0;
+}
+
+function detectAISignatures(text) {
+    const aiPhrases = [
+        /\bem suma\b/gi, /\bem síntese\b/gi, /\bdiante do exposto\b/gi,
+        /\bnesse contexto\b/gi, /\bnesse cenário\b/gi, /\bsob essa ótica\b/gi,
+        /\bé fundamental\b/gi, /\bé imprescindível\b/gi, /\bé crucial\b/gi,
+        /\bdesempenha um papel\b/gi, /\bcabe ressaltar\b/gi, /\bvale destacar\b/gi
+    ];
+    let count = 0;
+    aiPhrases.forEach(re => {
+        const m = text.match(re);
+        if (m) count += m.length;
+    });
+    return count;
+}
+
+function textToVector(text) {
+    const words = text.toLowerCase().split(/\s+/).filter(w => w.length > 3);
+    const freq = {};
+    words.forEach(w => {
+        const cw = w.replace(/[^a-záéíóúâêôãõç]/gi, '');
+        if (cw.length > 3) freq[cw] = (freq[cw] || 0) + 1;
+    });
+    return freq;
+}
+
+function cosineSimilarity(v1, v2) {
+    const keys = new Set([...Object.keys(v1), ...Object.keys(v2)]);
+    let dot = 0, mag1 = 0, mag2 = 0;
+    keys.forEach(k => {
+        const a = v1[k] || 0;
+        const b = v2[k] || 0;
+        dot += a * b;
+        mag1 += a * a;
+        mag2 += b * b;
+    });
+    if (mag1 === 0 || mag2 === 0) return 0;
+    return dot / (Math.sqrt(mag1) * Math.sqrt(mag2));
+}
+
+function sendToPlagCheck() {
+    if (!currentResult || !currentResult.text) {
+        toastWarn('Avalie uma redação primeiro.');
+        return;
+    }
+    document.getElementById('plagText').value = currentResult.text;
+    switchTab('plagiarism');
+    toastOk('Texto carregado para análise.');
+}
+
+async function runPlagiarismCheck() {
+    const text = document.getElementById('plagText').value.trim();
+    if (text.length < 200) {
+        toastWarn('O texto precisa ter pelo menos 200 caracteres.');
+        return;
+    }
+    const resultsZone = document.getElementById('plagResults');
+    resultsZone.style.display = 'block';
+    resultsZone.innerHTML = '<div class="loading"><div class="spinner"></div><p>Analisando texto...</p></div>';
+
+    try {
+        const localAnalysis = analyzeForPlagiarism(text);
+        let aiAnalysis = null;
+        if (hasApiKey()) {
+            try {
+                aiAnalysis = await checkClaudeAI(text);
+            } catch (e) {
+                console.warn('Falha na análise IA:', e);
+            }
+        }
+        const similar = await compareWithSaved(text);
+        const searchLinks = buildGoogleSearchLinks(text);
+        renderPlagResults(localAnalysis, aiAnalysis, similar, searchLinks);
+    } catch (e) {
+        console.error(e);
+        resultsZone.innerHTML = `<div class="card"><p style="color:var(--red)">Erro: ${escapeHtml(e.message)}</p></div>`;
+    }
+}
+
+function analyzeForPlagiarism(text) {
+    const ttr = calcTypeTokenRatio(text);
+    const burst = calcBurstiness(text);
+    const passive = calcPassiveVoice(text);
+    const transitions = calcTransitionDensity(text);
+    const repetition = calcRepetitionScore(text);
+    const aiSignatures = detectAISignatures(text);
+    const wordCount = text.split(/\s+/).length;
+
+    let aiScore = 0;
+    if (ttr > 0.7) aiScore += 15;
+    else if (ttr > 0.6) aiScore += 8;
+    if (burst < 0.3) aiScore += 20;
+    else if (burst < 0.5) aiScore += 10;
+    if (passive > 0.3) aiScore += 15;
+    else if (passive > 0.2) aiScore += 8;
+    if (transitions > 0.04) aiScore += 20;
+    else if (transitions > 0.025) aiScore += 10;
+    if (repetition < 0.05) aiScore += 10;
+    if (aiSignatures > 5) aiScore += 20;
+    else if (aiSignatures > 3) aiScore += 10;
+
+    aiScore = Math.min(aiScore, 100);
+    let verdict = 'Provavelmente humano';
+    let verdictClass = 'low';
+    if (aiScore >= 70) { verdict = 'Forte indício de IA'; verdictClass = 'high'; }
+    else if (aiScore >= 40) { verdict = 'Suspeito — uso possível de IA'; verdictClass = 'mid'; }
+
+    return { aiScore, verdict, verdictClass, metrics: { ttr, burst, passive, transitions, repetition, aiSignatures, wordCount } };
+}
+
+async function checkClaudeAI(text) {
+    const prompt = `Analise o seguinte texto e diga se ele parece ter sido gerado por IA (como ChatGPT, Claude, Gemini) ou escrito por um humano (especialmente um estudante brasileiro). Considere: padrões de escrita, vocabulário, estrutura, naturalidade, "tics" típicos de IA.
+
+Responda APENAS em JSON:
+{
+  "probabilidade_ia": <0-100>,
+  "veredito": "<humano|misto|ia>",
+  "indicios": ["<indício 1>", "<indício 2>", ...],
+  "justificativa": "<2-3 frases>"
+}
+
+TEXTO:
+${text.slice(0, 4000)}`;
+
+    const resp = await callClaudeAPI(prompt, 800);
+    const txt = resp.content[0].text;
+    const m = txt.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('Resposta sem JSON');
+    return JSON.parse(m[0]);
+}
+
+async function compareWithSaved(text) {
+    await loadEvaluations();
+    const targetVec = textToVector(text);
+    const results = [];
+    evaluations.forEach(ev => {
+        if (!ev.text || ev.id === lastSavedId) return;
+        const sim = cosineSimilarity(targetVec, textToVector(ev.text));
+        if (sim > 0.4) {
+            results.push({
+                name: ev.studentName || 'Anônimo',
+                cls: ev.studentClass || '',
+                similarity: Math.round(sim * 100),
+                date: ev.timestamp ? new Date(ev.timestamp).toLocaleDateString('pt-BR') : ''
+            });
+        }
+    });
+    return results.sort((a, b) => b.similarity - a.similarity).slice(0, 10);
+}
+
+function buildGoogleSearchLinks(text) {
+    const sentences = text.split(/[.!?]+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 8 && s.split(/\s+/).length <= 25);
+    const sample = sentences.slice(0, 3);
+    return sample.map(s => ({
+        text: s,
+        url: 'https://www.google.com/search?q=' + encodeURIComponent('"' + s + '"')
+    }));
+}
+
+function renderPlagResults(local, ai, similar, links) {
+    const resultsZone = document.getElementById('plagResults');
+    let verdictColor = 'var(--green)';
+    if (local.verdictClass === 'mid') verdictColor = '#b7860b';
+    if (local.verdictClass === 'high') verdictColor = 'var(--red)';
+
+    let html = `
+        <div class="card plag-hero">
+            <div class="plag-score" style="color:${verdictColor}">${local.aiScore}%</div>
+            <div class="plag-label">Probabilidade de uso de IA (análise heurística)</div>
+            <div class="verdict-box" style="border-color:${verdictColor};color:${verdictColor}">${local.verdict}</div>
+        </div>
+        <div class="card">
+            <h3 class="card-title">📊 Métricas linguísticas</h3>
+            <div class="metric-row"><span class="metric-name">Diversidade lexical (TTR)</span><span class="metric-val">${(local.metrics.ttr * 100).toFixed(1)}%</span></div>
+            <div class="metric-row"><span class="metric-name">Variação no tamanho de frases</span><span class="metric-val">${(local.metrics.burst * 100).toFixed(1)}%</span></div>
+            <div class="metric-row"><span class="metric-name">Voz passiva</span><span class="metric-val">${(local.metrics.passive * 100).toFixed(1)}%</span></div>
+            <div class="metric-row"><span class="metric-name">Densidade de conectivos</span><span class="metric-val">${(local.metrics.transitions * 100).toFixed(2)}%</span></div>
+            <div class="metric-row"><span class="metric-name">Frases típicas de IA encontradas</span><span class="metric-val">${local.metrics.aiSignatures}</span></div>
+            <div class="metric-row"><span class="metric-name">Total de palavras</span><span class="metric-val">${local.metrics.wordCount}</span></div>
+        </div>
+    `;
+
+    if (ai) {
+        html += `
+            <div class="card">
+                <h3 class="card-title">🤖 Análise por IA (Claude)</h3>
+                <div class="plag-hero" style="margin:12px 0">
+                    <div class="plag-score">${ai.probabilidade_ia}%</div>
+                    <div class="plag-label">Veredito da IA: <strong>${escapeHtml(ai.veredito || '—')}</strong></div>
+                </div>
+                <p style="line-height:1.6;margin-bottom:12px">${escapeHtml(ai.justificativa || '')}</p>
+                ${ai.indicios && ai.indicios.length ? '<h4 style="margin:12px 0 8px;font-size:14px">Indícios detectados:</h4><ul style="padding-left:20px;line-height:1.8">' + ai.indicios.map(i => '<li>' + escapeHtml(i) + '</li>').join('') + '</ul>' : ''}
+            </div>
+        `;
+    } else if (!hasApiKey()) {
+        html += `
+            <div class="card" style="background:var(--gold-bg);border-color:var(--gold)">
+                <h3 class="card-title">💡 Análise por IA disponível</h3>
+                <p>Configure sua chave da Claude API na aba de Avaliação para obter uma análise mais precisa por IA.</p>
+            </div>
+        `;
+    }
+
+    if (similar.length) {
+        html += `<div class="card"><h3 class="card-title">🔍 Redações similares no banco</h3>`;
+        similar.forEach(s => {
+            let cls = 'low';
+            if (s.similarity >= 80) cls = 'high';
+            else if (s.similarity >= 60) cls = 'mid';
+            html += `
+                <div class="similarity-item ${cls}">
+                    <div>
+                        <strong>${escapeHtml(s.name)}</strong>
+                        <span style="color:var(--ink-light);font-size:12px"> · ${escapeHtml(s.cls)} · ${s.date}</span>
+                    </div>
+                    <div class="sim-pct">${s.similarity}%</div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+    } else {
+        html += `<div class="card"><h3 class="card-title">🔍 Redações similares no banco</h3><p style="color:var(--ink-light)">Nenhuma redação salva apresenta similaridade significativa.</p></div>`;
+    }
+
+    if (links.length) {
+        html += `<div class="card"><h3 class="card-title">🌐 Buscar trechos no Google</h3><p style="color:var(--ink-light);margin-bottom:12px;font-size:14px">Clique nos links abaixo para verificar se trechos do texto aparecem em outras fontes:</p>`;
+        links.forEach((l, i) => {
+            html += `
+                <div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
+                    <div style="font-size:13px;margin-bottom:6px;font-style:italic;color:var(--ink-light)">"${escapeHtml(l.text.slice(0, 120))}${l.text.length > 120 ? '…' : ''}"</div>
+                    <a href="${l.url}" target="_blank" rel="noopener" class="btn btn-ghost" style="display:inline-block;padding:6px 14px;font-size:13px;text-decoration:none">🔎 Buscar no Google</a>
+                </div>
+            `;
+        });
+        html += `</div>`;
+    }
+
+    resultsZone.innerHTML = html;
+}
+
+// ============================================
+// Init final
+// ============================================
+window.addEventListener('DOMContentLoaded', init);
+window.addEventListener('resize', () => detectMobileMode());
+</script>
+
+<script>
+/* ===== Tema claro/escuro ===== */
+(function(){
+    const root=document.documentElement, btn=document.getElementById('themeBtn');
+    const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+    const mq=matchMedia('(prefers-color-scheme: dark)');
+    const atual=()=>root.getAttribute('data-theme')||(mq.matches?'dark':'light');
+    function pintar(){
+        const d=atual()==='dark';
+        btn.innerHTML=d?SUN:MOON;
+        const m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=d?'#0A0F1E':'#3B5BFD';
+        if(window._lastComps && typeof renderCharts==='function') { try{ renderCharts(window._lastComps); }catch(e){} }
+    }
+    btn.addEventListener('click',()=>{ const n=atual()==='dark'?'light':'dark'; root.setAttribute('data-theme',n); try{localStorage.setItem('enemia-tema',n);}catch(e){} pintar(); });
+    mq.addEventListener('change',pintar);
+    pintar();
+})();
+</script>
+</body>
+</html>
